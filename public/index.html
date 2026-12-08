@@ -348,7 +348,8 @@ function removeCart(id) {
 }
 
 
-function checkout() {
+
+async function checkout() {
   if (!cart.length) {
     alert("Your cart is empty");
     return;
@@ -363,49 +364,61 @@ function checkout() {
     return;
   }
 
-  let total = 0;
-  const lines = [];
+  const orderItems = cart.map(item => ({
+    id: item.id,
+    qty: item.qty
+  }));
 
-  for (const item of cart) {
-    const p = products.find(x => x.id === item.id);
+  try {
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        phone,
+        address,
+        items: orderItems
+      })
+    });
 
-    if (!p || p.stock < item.qty) {
-      alert("Stock changed. Please review your cart.");
-      return;
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Order failed");
     }
 
-    total += Number(p.price) * item.qty;
+    let total = 0;
+    const lines = [];
 
-    lines.push(
-      `${p.name} x ${item.qty} = Rs. ${(
-        p.price * item.qty
-      ).toLocaleString("en-LK")}`
-    );
+    for (const item of cart) {
+      const p = products.find(x => x.id === item.id);
+      total += p.price * item.qty;
+      lines.push(`${p.name} x ${item.qty} = ${money(p.price * item.qty)}`);
+    }
+
+    const message = [
+      "NEW ORDER - ZOUL TECH HUB",
+      `Order ID: ${data.orderId}`,
+      "",
+      ...lines,
+      "",
+      `TOTAL: ${money(total)}`,
+      `Customer: ${name}`,
+      `Phone: ${phone}`,
+      `Address: ${address}`,
+      "",
+      "Please confirm my order."
+    ].join("\n");
+
+    const whatsappURL =
+      "https://api.whatsapp.com/send?phone=94787256886&text=" +
+      encodeURIComponent(message);
+
+    window.location.href = whatsappURL;
+
+  } catch (error) {
+    alert("Order failed: " + error.message);
   }
-
-  const message = [
-    "NEW ORDER - ZOUL TECH HUB",
-    "",
-    ...lines,
-    "",
-    `TOTAL: Rs. ${total.toLocaleString("en-LK")}`,
-    "",
-    `Customer: ${name}`,
-    `Phone: ${phone}`,
-    `Address: ${address}`,
-    "",
-    "Please confirm my order."
-  ].join("\n");
-
-  const whatsappNumber = "94787256886";
-
-  const whatsappURL =
-    "https://api.whatsapp.com/send?phone=" +
-    whatsappNumber +
-    "&text=" +
-    encodeURIComponent(message);
-
-  window.location.href = whatsappURL;
 }
 
 function clearForm() {

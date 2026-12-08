@@ -19,6 +19,18 @@ export default {
     if (url.pathname === "/api/health") {
       return json({ status: "ok", shop: "ZOUL TECH HUB" });
     }
+    if (
+  url.pathname === "/api/admin/verify" &&
+  request.method === "POST"
+) {
+  const pin = request.headers.get("X-Admin-Pin");
+
+  if (!env.ADMIN_PIN || pin !== env.ADMIN_PIN) {
+    return json({ error: "Incorrect PIN" }, 401);
+  }
+
+  return json({ success: true });
+}
 
     if (url.pathname === "/api/products" && request.method === "GET") {
       try {

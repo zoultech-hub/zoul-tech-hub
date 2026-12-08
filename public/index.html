@@ -347,15 +347,20 @@ function removeCart(id) {
   renderCart();
 }
 
+
 function checkout() {
-  if (!cart.length) return alert("Your cart is empty");
+  if (!cart.length) {
+    alert("Your cart is empty");
+    return;
+  }
 
   const name = document.getElementById("customer").value.trim();
   const phone = document.getElementById("phone").value.trim();
   const address = document.getElementById("address").value.trim();
 
   if (!name || !phone || !address) {
-    return alert("Please fill all customer details");
+    alert("Please fill all customer details");
+    return;
   }
 
   let total = 0;
@@ -366,20 +371,41 @@ function checkout() {
 
     if (!p || p.stock < item.qty) {
       alert("Stock changed. Please review your cart.");
-      loadProducts();
       return;
     }
 
-    total += p.price * item.qty;
-    lines.push(`${p.name} x ${item.qty} = ${money(p.price * item.qty)}`);
+    total += Number(p.price) * item.qty;
+
+    lines.push(
+      `${p.name} x ${item.qty} = Rs. ${(
+        p.price * item.qty
+      ).toLocaleString("en-LK")}`
+    );
   }
 
-  const msg = `NEW ORDER - ZOUL TECH HUB\n\n${lines.join("\n")}\n\nTOTAL: ${money(total)}\n\nCustomer: ${name}\nPhone: ${phone}\nAddress: ${address}\n\nPlease confirm my order.`;
+  const message = [
+    "NEW ORDER - ZOUL TECH HUB",
+    "",
+    ...lines,
+    "",
+    `TOTAL: Rs. ${total.toLocaleString("en-LK")}`,
+    "",
+    `Customer: ${name}`,
+    `Phone: ${phone}`,
+    `Address: ${address}`,
+    "",
+    "Please confirm my order."
+  ].join("\n");
 
-  window.open(
-    "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg),
-    "_blank"
-  );
+  const whatsappNumber = "94787256886";
+
+  const whatsappURL =
+    "https://api.whatsapp.com/send?phone=" +
+    whatsappNumber +
+    "&text=" +
+    encodeURIComponent(message);
+
+  window.location.href = whatsappURL;
 }
 
 function clearForm() {

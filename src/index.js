@@ -5,7 +5,7 @@ export default {
     const cors = {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, X-Admin-Pin"
     };
 
@@ -32,16 +32,126 @@ export default {
   return json({ success: true });
 }
 
-    if (url.pathname === "/api/products" && request.method === "GET") {
-      try {
-        const { results } = await env.DB.prepare(
-          "SELECT * FROM products ORDER BY id DESC"
-        ).all();
-        return json(results);
-      } catch {
-        return json({ error: "Database query failed" }, 500);
-      }
+   
+// CUSTOMER: Create an order request
+if (url.pathname === "/api/orders" && request.method === "POST") {
+  try {
+    const data = await request.json();
+
+    const name = String(data.name || "").trim();
+    const phone = String(data.phone || "").trim();
+    const address = String(data.address || "").trim();
+    const items = data.items;
+
+    if (!name || !phone || !address ||
+        !Array.isArray(items) || items.length === 0 ||
+        items.length > 50) {
+      return json({ error: "Invalid order details" }, 400);
     }
+
+    const orderItems = [];
+    let total = 0;
+
+    for (const item of items) {
+      const id = Number(item.id);
+      const qty = Number(item.qty);
+
+      if (!Number.isInteger(id) || id <= 0 ||
+          !Number.isInteger(qty) || qty <= 0) {
+        return json({ error: "Invalid product quantity" }, 400);
+      }
+
+      const product = await env.DB.prepare(
+        "SELECT id, name, price, stock FROM products WHERE id = ?"
+      ).bind(id).first();
+
+      if (!product || product.stock < qty) {
+        return json({
+          error: "Product unavailable or insufficient stock: " + id
+        }, 409);
+      }
+
+      orderItems.push({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        qty: qty
+      });
+
+      total += Number(product.price) * qty;
+    }
+
+    const result = await env.DB.prepare(
+      `INSERT INTO orders
+       (customer_name, customer_phone, delivery_address, items, total, status)
+       VALUES (?, ?, ?, ?, ?, 'Pending')`
+    ).bind(
+      name,
+      phone,
+      address,
+      JSON.stringify(orderItems),
+      total
+    ).run();
+
+    return json({
+      success: true,
+      orderId: result.meta.last_row_id,
+      total: total,
+      message: "Order request saved"
+    }, 201);
+
+  } catch (error) {
+    return json({ error: "Unable to save order" }, 500);
+  }
+}
+
+// ADMIN: View orders and update order status
+if (url.pathname === "/api/orders" ||
+    url.pathname.startsWith("/api/orders/")) {
+
+  if (!env.ADMIN_PIN ||
+      request.headers.get("X-Admin-Pin") !== env.ADMIN_PIN) {
+    return json({ error: "Unauthorized" }, 401);
+  }
+
+  try {
+    if (url.pathname === "/api/orders" && request.method === "GET") {
+      const { results } = await env.DB.prepare(
+        "SELECT * FROM orders ORDER BY id DESC"
+      ).all();
+
+      return json(results);
+    }
+
+    const match = url.pathname.match(/^\/api\/orders\/(\d+)\/status$/);
+
+    if (match && request.method === "PATCH") {
+      const id = Number(match[1]);
+      const data = await request.json();
+      const allowed = ["Pending", "Confirmed", "Delivered", "Cancelled"];
+
+      if (!allowed.includes(data.status)) {
+        return json({ error: "Invalid order status" }, 400);
+      }
+
+      const result = await env.DB.prepare(
+        "UPDATE orders SET status = ? WHERE id = ?"
+      ).bind(data.status, id).run();
+
+      if (!result.meta.changes) {
+        return json({ error: "Order not found" }, 404);
+      }
+
+      return json({ success: true });
+    }
+
+    return json({ error: "Invalid orders endpoint" }, 404);
+
+  } catch {
+    return json({ error: "Orders database operation failed" }, 500);
+  }
+}
+
 
     // Protect all product changes
     if (

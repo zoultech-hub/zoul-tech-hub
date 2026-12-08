@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoul Tech Hub | PC Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0e13;color:white;font-family:Arial,sans-serif}
+header{padding:20px 6%;background:#111722;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:23px;font-weight:bold;color:#e8b84c}
+nav button,.btn{border:0;padding:11px 16px;border-radius:7px;background:#e8b84c;color:#111;font-weight:bold;cursor:pointer}
+.hero{padding:65px 7%;background:linear-gradient(110deg,#111722,#252019)}
+.hero h1{font-size:clamp(30px,6vw,55px);margin:10px 0;color:#e8b84c}
+.hero p{color:#bbb}
+main{padding:30px 6%}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+input,select,textarea{padding:12px;border:1px solid #343b48;background:#171d28;color:white;border-radius:7px;width:100%}
+.toolbar input{flex:1;min-width:180px}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.categories button{background:#222a37;color:white;border:1px solid #414958;padding:9px 13px;border-radius:20px;cursor:pointer}
+.categories button.active{background:#e8b84c;color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:#151c27;border:1px solid #293242;border-radius:12px;overflow:hidden}
+.card img{width:100%;height:170px;object-fit:cover;background:#222}
+.card-body{padding:15px}
+.price{color:#e8b84c;font-weight:bold;font-size:19px}
+.muted{color:#9ca3af;font-size:13px}
+.card button{margin-top:10px;width:100%}
+.panel{background:#151c27;border:1px solid #303949;border-radius:12px;padding:20px;margin:20px 0}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.hidden{display:none!important}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{flex:1}
+footer{text-align:center;padding:30px;color:#999}
+button:disabled{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡ ZOUL TECH HUB</div>
+  <nav>
+    <button onclick="showCart()">🛒 Cart (<span id="count">0</span>)</button>
+    <button onclick="adminLogin()">Admin</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <p>PC COMPONENTS & GAMING ACCESSORIES</p>
+  <h1>POWER UP YOUR SETUP.</h1>
+  <p>Find the best PC parts and accessories at Zoul Tech Hub.</p>
+  <button class="btn" onclick="document.getElementById('products').scrollIntoView()">SHOP NOW →</button>
+</section>
+
+<main>
+  <section id="store">
+    <h2>Our Products</h2>
+    <div class="toolbar">
+      <input id="search" placeholder="Search products..." oninput="renderProducts()">
+      <select id="sort" onchange="renderProducts()">
+        <option value="">Sort Products</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
+    </div>
+    <div class="categories" id="categories"></div>
+    <div class="grid" id="products"></div>
+  </section>
+
+  <section id="cartPage" class="hidden">
+    <h2>Shopping Cart</h2>
+    <div id="cartItems"></div>
+    <div class="panel">
+      <h3 id="total">Total: Rs. 0</h3>
+      <input id="customer" placeholder="Your Name">
+      <br><br>
+      <input id="phone" placeholder="Your Phone Number">
+      <br><br>
+      <textarea id="address" placeholder="Delivery Address"></textarea>
+      <br><br>
+      <button class="btn" onclick="checkout()">ORDER VIA WHATSAPP</button>
+      <button class="btn" onclick="showStore()">Continue Shopping</button>
+    </div>
+  </section>
+
+  <section id="adminPage" class="hidden">
+    <h2>⚙️ Admin Dashboard</h2>
+    <div class="panel">
+      <h3>Add / Edit Product</h3>
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <input id="pname" placeholder="Product Name">
+        <select id="pcat">
+          <option>RAM</option>
+          <option>SSD</option>
+          <option>Power Supply</option>
+          <option>Cooling Fans</option>
+          <option>Processors</option>
+          <option>CPU Fans</option>
+          <option>Gaming Keyboard</option>
+          <option>Keyboard</option>
+          <option>Mouse</option>
+          <option>Speakers</option>
+          <option>Other Accessories</option>
+        </select>
+        <input id="pprice" type="number" min="0" placeholder="Price (LKR)">
+        <input id="pstock" type="number" min="0" placeholder="Stock Quantity">
+        <input id="pimage" placeholder="Image URL (https://...)">
+      </div>
+      <br>
+      <button class="btn" onclick="saveProduct()">SAVE PRODUCT</button>
+      <button class="btn" onclick="clearForm()">CLEAR</button>
+    </div>
+    <h3>Manage Products</h3>
+    <div id="adminProducts"></div>
+    <button class="btn" onclick="logout()">LOG OUT</button>
+  </section>
+</main>
+
+<footer>© 2026 Zoul Tech Hub | All Rights Reserved</footer>
+
+<script>
+const WA_NUMBER = "94787256886";
+const ADMIN_PIN = "1234"; // Change before use!
+
+const defaults = [];
+let products = JSON.parse(localStorage.getItem("zoulProducts") || "null") || defaults;
+let cart = JSON.parse(localStorage.getItem("zoulCart") || "[]");
+let category = "All";
+let isAdmin = false;
+
+const money = n => "Rs. " + Number(n).toLocaleString("en-LK");
+const save = () => localStorage.setItem("zoulProducts",JSON.stringify(products));
+const esc = s => String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function showStore(){
+  ["store"].forEach(id=>document.getElementById(id).classList.remove("hidden"));
+  ["cartPage","adminPage"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  renderProducts();
+}
+function showCart(){
+  document.getElementById("store").classList.add("hidden");
+  document.getElementById("adminPage").classList.add("hidden");
+  document.getElementById("cartPage").classList.remove("hidden");
+  renderCart();
+}
+function adminLogin(){
+  const pin=prompt("Enter Admin PIN:");
+  if(pin===null)return;
+  if(pin!==ADMIN_PIN){alert("Incorrect PIN!");return}
+  isAdmin=true;
+  document.getElementById("store").classList.add("hidden");
+  document.getElementById("cartPage").classList.add("hidden");
+  document.getElementById("adminPage").classList.remove("hidden");
+  renderAdmin();
+}
+function logout(){
+  isAdmin=false;
+  showStore();
+}
+function renderProducts(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const sort=document.getElementById("sort").value;
+  let list=products.filter(p=>
+    (category==="All"||p.cat===category)&&
+    (p.name+" "+p.cat).toLowerCase().includes(q)
+  );
+  if(sort==="low")list.sort((a,b)=>a.price-b.price);
+  if(sort==="high")list.sort((a,b)=>b.price-a.price);
+
+  const cats=["All",...new Set(products.map(p=>p.cat))];
+  document.getElementById("categories").innerHTML=cats.map(c=>
+    `<button class="${c===category?'active':''}" onclick="setCategory('${esc(c)}')">${esc(c)}</button>`
+  ).join("");
+
+  document.getElementById("products").innerHTML=list.length?list.map(p=>`
+    <article class="card">
+      <img src="${esc(p.image||'')}" alt="${esc(p.name)}"
+       onerror="this.style.display='none'">
+      <div class="card-body">
+        <div class="muted">${esc(p.cat)}</div>
+        <h3>${esc(p.name)}</h3>
+        <div class="price">${money(p.price)}</div>
+        <p class="muted">${p.stock>0?'In Stock: '+p.stock:'Out of Stock'}</p>
+        <button class="btn" onclick="addCart(${p.id})" ${p.stock<=0?'disabled':''}>ADD TO CART</button>
+      </div>
+    </article>`).join(""):"<p>No products found. Check back soon!</p>";
+  updateCount();
+}
+function setCategory(c){category=c;renderProducts()}
+function addCart(id){
+  const p=products.find(x=>x.id===id);
+  if(!p||p.stock<=0)return;
+  const item=cart.find(x=>x.id===id);
+  if(item){
+    if(item.qty>=p.stock){alert("Not enough stock");return}
+    item.qty++;
+  }else cart.push({id,qty:1});
+  saveCart();
+  alert("Added to cart!");
+}
+function saveCart(){
+  localStorage.setItem("zoulCart",JSON.stringify(cart));
+  updateCount();
+}
+function updateCount(){
+  document.getElementById("count").textContent=cart.reduce((n,x)=>n+x.qty,0);
+}
+function renderCart(){
+  let total=0;
+  document.getElementById("cartItems").innerHTML=cart.map(item=>{
+    const p=products.find(x=>x.id===item.id);
+    if(!p)return "";
+    total+=p.price*item.qty;
+    return `<div class="panel">
+      <b>${esc(p.name)}</b><br>${money(p.price)} × ${item.qty}
+      <div class="actions">
+        <button onclick="changeQty(${p.id},-1)">−</button>
+        <button onclick="changeQty(${p.id},1)">+</button>
+        <button onclick="removeCart(${p.id})">Remove</button>
+      </div>
+    </div>`;
+  }).join("")||"<p>Your cart is empty.</p>";
+  document.getElementById("total").textContent="Total: "+money(total);
+}
+function changeQty(id,n){
+  const item=cart.find(x=>x.id===id);
+  const p=products.find(x=>x.id===id);
+  if(!item||!p)return;
+  item.qty+=n;
+  if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+  else if(item.qty>p.stock){item.qty=p.stock;alert("Stock limit reached")}
+  saveCart();renderCart();
+}
+function removeCart(id){cart=cart.filter(x=>x.id!==id);saveCart();renderCart()}
+function checkout(){
+  if(!cart.length){alert("Your cart is empty");return}
+  const name=document.getElementById("customer").value.trim();
+  const phone=document.getElementById("phone").value.trim();
+  const address=document.getElementById("address").value.trim();
+  if(!name||!phone||!address){alert("Please fill all customer details");return}
+  let total=0;
+  let lines=[];
+  for(const item of cart){
+    const p=products.find(x=>x.id===item.id);
+    if(!p||p.stock<item.qty){alert("Stock changed. Please review your cart.");return}
+    total+=p.price*item.qty;
+    lines.push(`${p.name} x ${item.qty} = ${money(p.price*item.qty)}`);
+  }
+  const msg=`NEW ORDER - ZOUL TECH HUB\n\n${lines.join("\n")}\n\nTOTAL: ${money(total)}\n\nCustomer: ${name}\nPhone: ${phone}\nAddress: ${address}\n\nPlease confirm my order.`;
+  window.open("https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+  // Order is not confirmed until the customer sends the WhatsApp message.
+}
+function clearForm(){
+  ["editId","pname","pprice","pstock","pimage"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("pcat").selectedIndex=0;
+}
+function saveProduct(){
+  if(!isAdmin)return;
+  const name=document.getElementById("pname").value.trim();
+  const cat=document.getElementById("pcat").value;
+  const price=Number(document.getElementById("pprice").value);
+  const stock=Number(document.getElementById("pstock").value);
+  const image=document.getElementById("pimage").value.trim();
+  if(!name||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0){
+    alert("Enter a valid name, price and stock quantity");return;
+  }
+  if(image&&!/^https:\/\/\S+$/i.test(image)){
+    alert("Image URL must start with https://");return;
+  }
+  const id=document.getElementById("editId").value;
+  if(id){
+    const p=products.find(x=>x.id===Number(id));
+    if(p)Object.assign(p,{name,cat,price,stock,image});
+  }else{
+    products.push({id:Date.now(),name,cat,price,stock,image});
+  }
+  save();clearForm();renderAdmin();renderProducts();
+  alert("Product saved!");
+}
+function renderAdmin(){
+  document.getElementById("adminProducts").innerHTML=products.map(p=>`
+    <div class="panel">
+      <b>${esc(p.name)}</b> - ${money(p.price)}
+      <p class="muted">${esc(p.cat)} | Stock: ${p.stock}</p>
+      <div class="actions">
+        <button onclick="editProduct(${p.id})">Edit</button>
+        <button onclick="deleteProduct(${p.id})">Delete</button>
+      </div>
+    </div>`).join("")||"<p>No products added yet.</p>";
+}
+function editProduct(id){
+  if(!isAdmin)return;
+  const p=products.find(x=>x.id===id);if(!p)return;
+  document.getElementById("editId").value=p.id;
+  document.getElementById("pname").value=p.name;
+  document.getElementById("pcat").value=p.cat;
+  document.getElementById("pprice").value=p.price;
+  document.getElementById("pstock").value=p.stock;
+  document.getElementById("pimage").value=p.image||"";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function deleteProduct(id){
+  if(!isAdmin||!confirm("Delete this product?"))return;
+  products=products.filter(p=>p.id!==id);
+  cart=cart.filter(x=>x.id!==id);
+  save();saveCart();renderAdmin();renderProducts();
+}
+showStore();
+</script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050a1c">
+<title>ZOUL TECH HUB | Empowering Your Digital World</title>
+<style>
+:root{
+  --bg:#050817;--bg2:#080f26;--panel:#0c1530;--panel2:#101d3c;
+  --line:rgba(113,157,255,.18);--text:#f4f7ff;--muted:#9ba9c8;
+  --blue:#176bff;--cyan:#00d9ff;--purple:#9d4dff;--green:#39f59a;
+  --glow:0 0 28px rgba(0,217,255,.18);
+  --radius:18px;--max:1440px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,rgba(20,75,180,.18),transparent 34%),radial-gradient(ellipse at 90% 25%,rgba(103,30,190,.12),transparent 30%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}
+.topline{height:30px;background:#030611;border-bottom:1px solid rgba(255,255,255,.06);color:#91a0c0;font-size:11px}
+.topline .wrap{height:100%;display:flex;align-items:center;justify-content:space-between}
+.toplinks{display:flex;gap:18px}
+.site-header{position:sticky;top:0;z-index:50;background:rgba(5,8,23,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.header-main{min-height:88px;display:flex;align-items:center;gap:26px}
+.brand{display:flex;align-items:center;gap:12px;min-width:230px}
+.brand img{width:210px;max-height:68px;object-fit:contain}
+.brand-fallback{font-weight:900;letter-spacing:1px;font-size:22px;line-height:1.05;color:#fff}
+.brand-fallback span{display:block;font-size:10px;letter-spacing:3px;color:var(--green);margin-top:5px}
+.main-nav{display:flex;align-items:center;gap:5px;margin:auto}
+.main-nav a,.nav-btn{border:0;background:transparent;color:#dce6ff;padding:13px 15px;border-radius:12px;font-size:13px;font-weight:700;transition:.2s}
+.main-nav a:hover,.nav-btn:hover{background:rgba(0,217,255,.09);color:var(--cyan)}
+.header-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{height:43px;min-width:44px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:white;border-radius:13px;font-size:17px;position:relative}
+.icon-btn:hover{border-color:var(--cyan);box-shadow:var(--glow)}
+.cart-count{position:absolute;right:-6px;top:-7px;background:var(--green);color:#06101b;border-radius:30px;padding:2px 6px;font-size:10px;font-weight:900}
+.mobile-menu{display:none}
+.hero{padding:25px 0 15px}
+.hero-shell{height:clamp(390px,42vw,570px);position:relative;overflow:hidden;border:1px solid rgba(89,147,255,.26);border-radius:24px;background:#050914;box-shadow:0 24px 80px rgba(0,0,0,.35),0 0 55px rgba(0,98,255,.12)}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s ease;background-size:cover;background-position:center}
+.slide.active{opacity:1;visibility:visible}
+.slide:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,5,16,.96) 0%,rgba(2,5,16,.82) 37%,rgba(2,5,16,.08) 100%),linear-gradient(0deg,rgba(2,5,16,.4),transparent 40%)}
+.slide-content{position:absolute;left:7%;top:50%;transform:translateY(-50%);max-width:540px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--green);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green)}
+.slide h1{font-size:clamp(38px,5vw,68px);line-height:1.02;margin:18px 0 15px;letter-spacing:-2px}
+.gradient-text{background:linear-gradient(90deg,#fff,var(--cyan),#9e8aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.slide p{color:#bdc9e4;line-height:1.7;font-size:15px;max-width:440px}
+.primary-btn,.secondary-btn{border:0;border-radius:12px;padding:14px 22px;font-weight:900;letter-spacing:.3px;transition:.25s}
+.primary-btn{background:linear-gradient(100deg,var(--green),#a2ff5b);color:#07120f;box-shadow:0 8px 28px rgba(57,245,154,.2)}
+.primary-btn:hover{transform:translateY(-3px);box-shadow:0 12px 34px rgba(57,245,154,.35)}
+.secondary-btn{background:rgba(255,255,255,.07);border:1px solid var(--line);color:white}
+.secondary-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.slider-arrow{position:absolute;top:50%;transform:translateY(-50%);height:44px;width:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(5,10,25,.65);color:white;font-size:22px;z-index:2}
+.slider-arrow:hover{background:var(--blue)}
+.slider-arrow.prev{left:18px}.slider-arrow.next{right:18px}
+.dots{position:absolute;bottom:19px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+.dot{width:22px;height:5px;border:0;border-radius:10px;background:#65718b;padding:0}
+.dot.active{width:42px;background:var(--green);box-shadow:0 0 12px rgba(57,245,154,.6)}
+.trust-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 55px}
+.trust-item{display:flex;align-items:center;gap:12px;padding:15px 17px;background:linear-gradient(130deg,rgba(18,36,75,.8),rgba(9,17,39,.8));border:1px solid var(--line);border-radius:14px}
+.trust-icon{font-size:22px;color:var(--cyan)}
+.trust-item b{display:block;font-size:12px}.trust-item small{color:var(--muted);font-size:10px}
+.section{padding:22px 0 52px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:20px}
+.kicker{color:var(--green);font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.section h2{font-size:clamp(25px,3vw,35px);margin:7px 0 0;letter-spacing:-.8px}
+.section-sub{color:var(--muted);font-size:13px;margin:8px 0 0}
+.collection-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
+.collection-card{position:relative;min-height:205px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b1530;transition:.25s}
+.collection-card:hover{transform:translateY(-5px);border-color:rgba(0,217,255,.65);box-shadow:var(--glow)}
+.collection-card img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;opacity:.68;transition:.4s}
+.collection-card:hover img{transform:scale(1.08);opacity:.9}
+.collection-card:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(2,5,15,.98),rgba(2,5,15,.03) 85%)}
+.collection-copy{position:absolute;z-index:1;bottom:15px;left:14px;right:12px}
+.collection-copy b{font-size:14px;display:block}.collection-copy span{font-size:11px;color:var(--green);display:block;margin-top:7px;font-weight:800}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 16px}
+.field{background:#0b1430;border:1px solid var(--line);border-radius:12px;color:white;padding:13px 14px;outline:none;min-width:0}
+.field:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,217,255,.08)}
+.search-field{flex:1;min-width:220px}
+.toolbar select{min-width:190px}
+.category-list{display:flex;gap:8px;overflow-x:auto;padding:3px 0 14px;scrollbar-width:thin}
+.category-chip{white-space:nowrap;border:1px solid var(--line);background:#0b1430;color:#bdc9e4;padding:10px 15px;border-radius:30px;font-size:12px;font-weight:800}
+.category-chip.active,.category-chip:hover{background:linear-gradient(100deg,var(--blue),#6047e8);color:white;border-color:transparent}
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.product-card{overflow:hidden;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#101b38,#080f22);transition:.25s;position:relative}
+.product-card:hover{transform:translateY(-5px);border-color:rgba(0,217,255,.55);box-shadow:0 16px 35px rgba(0,0,0,.25),var(--glow)}
+.product-image{height:210px;background:radial-gradient(circle at 50% 40%,rgba(23,107,255,.18),transparent 65%),#080e20;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.product-image img{width:100%;height:100%;object-fit:contain;padding:13px;transition:.35s}
+.product-card:hover .product-image img{transform:scale(1.06)}
+.product-body{padding:16px}
+.product-cat{font-size:10px;color:var(--green);font-weight:900;text-transform:uppercase;letter-spacing:1.2px}
+.product-body h3{font-size:15px;line-height:1.4;min-height:42px;margin:8px 0}
+.price{font-size:19px;font-weight:900;color:var(--cyan)}
+.stock{font-size:11px;color:var(--muted);margin:9px 0 13px}
+.product-body .primary-btn{width:100%;padding:12px;font-size:11px}
+.empty-state{grid-column:1/-1;text-align:center;padding:45px 20px;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}
+.content-page{display:none;padding:30px 0 65px;min-height:55vh}
+.content-page.active{display:block}
+.panel{background:linear-gradient(145deg,#101b38,#0a1228);border:1px solid var(--line);border-radius:17px;padding:20px;margin:15px 0}
+.cart-layout{display:grid;grid-template-columns:1.5fr .8fr;gap:20px}
+.cart-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.qty-controls{display:flex;align-items:center;gap:8px}
+.qty-controls button,.small-btn{background:#17264a;color:white;border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+.cart-total{font-size:25px;color:var(--green);font-weight:900}
+.form-stack{display:grid;gap:12px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+textarea.field{min-height:90px;resize:vertical}
+.admin-list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.admin-actions{display:flex;gap:7px;flex-wrap:wrap}
+.notice{color:var(--muted);font-size:12px;line-height:1.6}
+footer{border-top:1px solid var(--line);background:#030611;padding:38px 0 22px;color:var(--muted)}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+footer h3,footer b{color:white}footer p{font-size:12px;line-height:1.8}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.07);margin-top:25px;padding-top:18px;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;right:22px;z-index:100;background:#102447;border:1px solid rgba(0,217,255,.45);color:white;padding:13px 18px;border-radius:12px;box-shadow:var(--glow);opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateY(0)}
+.hidden{display:none!important}
+@media(max-width:1050px){.main-nav{gap:0}.main-nav a{padding:12px 9px}.brand{min-width:190px}.brand img{width:185px}.collection-row{grid-template-columns:repeat(3,1fr)}.product-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){
+ .wrap{width:min(100% - 28px,var(--max))}.topline{display:none}.header-main{min-height:72px;gap:10px}.brand{min-width:0;margin-right:auto}.brand img{width:165px}.brand-fallback{font-size:18px}
+ .mobile-menu{display:inline-block}.main-nav{display:none;position:absolute;top:72px;left:0;right:0;background:#070d20;border-bottom:1px solid var(--line);padding:12px 16px;flex-direction:column;align-items:stretch}.main-nav.open{display:flex}.main-nav a{text-align:center}
+ .header-actions{gap:6px}.icon-btn{height:40px;min-width:40px}.hero{padding-top:14px}.hero-shell{height:480px;border-radius:17px}.slide{background-position:62% center}.slide:before{background:linear-gradient(90deg,rgba(2,5,16,.95),rgba(2,5,16,.56) 75%),linear-gradient(0deg,rgba(2,5,16,.4),transparent)}
+ .slide-content{left:7%;right:7%;top:53%}.slide h1{font-size:42px}.slide p{font-size:13px}.slider-arrow{height:36px;width:36px}.trust-strip{grid-template-columns:repeat(2,1fr);margin-bottom:30px}.trust-item{padding:12px}.collection-row{grid-template-columns:repeat(2,1fr)}.collection-card{min-height:180px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-image{height:155px}.product-body{padding:12px}.product-body h3{font-size:13px}.price{font-size:16px}.section{padding-bottom:35px}.section-head{align-items:start;flex-direction:column}.cart-layout{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr;gap:12px}
+}
+@media(max-width:390px){.brand img{width:140px}.product-grid{grid-template-columns:1fr 1fr}.product-image{height:130px}.slide h1{font-size:35px}}
+</style>
+</head>
+<body>
+<div class="topline"><div class="wrap"><span>EMPOWERING YOUR DIGITAL WORLD</span><div class="toplinks"><a href="#products-section">Shop</a><a href="#support">Support</a><a href="#contact">Contact</a></div></div></div>
+<header class="site-header">
+  <div class="wrap header-main">
+    <a class="brand" href="#" onclick="showStore();return false" aria-label="ZOUL TECH HUB home">
+      <img src="assets/zoul-logo.png" alt="ZOUL TECH HUB logo" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')">
+      <div class="brand-fallback hidden">ZOUL TECH HUB<span>EMPOWERING YOUR DIGITAL WORLD</span></div>
+    </a>
+    <nav class="main-nav" id="mainNav">
+      <a href="#products-section" onclick="showStore()">Shop</a>
+      <a href="#collections" onclick="showStore()">Categories</a>
+      <a href="#support">Why Zoul</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn mobile-menu" aria-label="Open menu" onclick="toggleMenu()">☰</button>
+      <button class="icon-btn" aria-label="Search products" onclick="showStore();document.getElementById('search').focus();document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">⌕</button>
+      <button class="icon-btn" aria-label="Admin login" onclick="adminLogin()">♙</button>
+      <button class="icon-btn" aria-label="Shopping cart" onclick="showCart()">🛒<span class="cart-count" id="count">0</span></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero wrap" id="home">
+  <div class="hero-shell" aria-label="Featured promotions">
+    <div class="slide active" style="background-image:url('https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1800&q=85')">
+      <div class="slide-content"><span class="eyebrow">Built for your next level</span><h1>LEVEL UP YOUR <span class="gradient-text">BATTLE STATION.</span></h1><p>Discover PC components, gaming gear and accessories built to power your digital world.</p><button class="primary-btn" onclick="goToProducts()">EXPLORE PRODUCTS&nbsp; →</button></div>
+    </div>
+    <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1800&q=85')">
+      <div class="slide-content"><span class="eyebrow">Performance starts here</span><h1>POWERFUL PARTS. <span class="gradient-text">LIMITLESS PLAY.</span></h1><p>Upgrade your setup with the components and peripherals you need.</p><button class="primary-btn" onclick="goToProducts()">SHOP THE RANGE&nbsp; →</button></div>
+    </div>
+    <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=1800&q=85')">
+      <div class="slide-content"><span class="eyebrow">Your setup, your rules</span><h1>MAKE EVERY <span class="gradient-text">MOVE COUNT.</span></h1><p>Find the right gear for work, gaming, streaming and everyday creativity.</p><button class="primary-btn" onclick="goToProducts()">FIND YOUR GEAR&nbsp; →</button></div>
+    </div>
+    <button class="slider-arrow prev" onclick="changeSlide(-1)" aria-label="Previous slide">‹</button>
+    <button class="slider-arrow next" onclick="changeSlide(1)" aria-label="Next slide">›</button>
+    <div class="dots"><button class="dot active" onclick="setSlide(0)" aria-label="Slide 1"></button><button class="dot" onclick="setSlide(1)" aria-label="Slide 2"></button><button class="dot" onclick="setSlide(2)" aria-label="Slide 3"></button></div>
+  </div>
+</section>
+
+<div class="wrap trust-strip" id="support">
+  <div class="trust-item"><span class="trust-icon">⚡</span><div><b>Performance Gear</b><small>Products for every setup</small></div></div>
+  <div class="trust-item"><span class="trust-icon">◇</span><div><b>Expert Support</b><small>Help when you need it</small></div></div>
+  <div class="trust-item"><span class="trust-icon">♧</span><div><b>Island-wide Delivery</b><small>Convenient ordering</small></div></div>
+  <div class="trust-item"><span class="trust-icon">✓</span><div><b>Customer First</b><small>Here for your tech journey</small></div></div>
+</div>
+
+<main class="wrap">
+  <div id="storePage">
+    <section class="section" id="collections">
+      <div class="section-head"><div><div class="kicker">Explore your setup</div><h2>Shop by Category</h2><p class="section-sub">Find the gear that fits your world.</p></div></div>
+      <div class="collection-row">
+        <a class="collection-card" href="#products-section" onclick="chooseCategory('Processors')"><img src="https://images.unsplash.com/photo-1555617981-dac3880eac6e?auto=format&fit=crop&w=500&q=80" alt="PC processor"><div class="collection-copy"><b>Processors</b><span>EXPLORE →</span></div></a>
+        <a class="collection-card" href="#products-section" onclick="chooseCategory('RAM')"><img src="https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=500&q=80" alt="Computer memory"><div class="collection-copy"><b>Memory & RAM</b><span>EXPLORE →</span></div></a>
+        <a class="collection-card" href="#products-section" onclick="chooseCategory('SSD')"><img src="https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=500&q=80" alt="Storage drive" onerror="this.src='https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=500&q=80'"><div class="collection-copy"><b>SSD & Storage</b><span>EXPLORE →</span></div></a>
+        <a class="collection-card" href="#products-section" onclick="chooseCategory('Gaming Keyboard')"><img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=500&q=80" alt="Gaming keyboard"><div class="collection-copy"><b>Keyboards</b><span>EXPLORE →</span></div></a>
+        <a class="collection-card" href="#products-section" onclick="chooseCategory('Mouse')"><img src="https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=500&q=80" alt="Gaming mouse"><div class="collection-copy"><b>Gaming Mice</b><span>EXPLORE →</span></div></a>
+        <a class="collection-card" href="#products-section" onclick="chooseCategory('Other Accessories')"><img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=500&q=80" alt="Gaming setup"><div class="collection-copy"><b>Accessories</b><span>EXPLORE →</span></div></a>
+      </div>
+    </section>
+
+    <section class="section" id="products-section">
+      <div class="section-head"><div><div class="kicker">Fresh picks for your setup</div><h2>Discover Our Products</h2><p class="section-sub">Browse the latest gear available at ZOUL TECH HUB.</p></div></div>
+      <div class="toolbar">
+        <input class="field search-field" id="search" placeholder="Search products, components, accessories..." oninput="renderProducts()">
+        <select class="field" id="sort" onchange="renderProducts()"><option value="">Sort products</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select>
+      </div>
+      <div class="category-list" id="categories"></div>
+      <div class="product-grid" id="products"><div class="empty-state">Loading products...</div></div>
+    </section>
+  </div>
+
+  <section class="content-page" id="cartPage">
+    <div class="section-head"><div><div class="kicker">Almost yours</div><h2>Your Shopping Cart</h2><p class="section-sub">Review your items and send your order to us.</p></div><button class="secondary-btn" onclick="showStore()">← Continue shopping</button></div>
+    <div class="cart-layout"><div class="panel"><div id="cartItems"></div></div><div class="panel"><div class="kicker">Order summary</div><h3>Total</h3><div class="cart-total" id="total">Rs. 0</div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="form-stack"><input class="field" id="customer" placeholder="Your full name"><input class="field" id="phone" placeholder="Phone number"><textarea class="field" id="address" placeholder="Delivery address"></textarea><button class="primary-btn" onclick="checkout()">PLACE ORDER VIA WHATSAPP ↗</button><p class="notice">Your order request will be saved and then opened in WhatsApp for confirmation.</p></div></div></div>
+  </section>
+
+  <section class="content-page" id="adminPage">
+    <div class="section-head"><div><div class="kicker">Store management</div><h2>Admin Dashboard</h2><p class="section-sub">Manage products and customer orders.</p></div><button class="secondary-btn" onclick="logout()">Log out</button></div>
+    <div class="panel"><h3 id="formTitle">Add a Product</h3><input type="hidden" id="editId"><div class="form-grid">
+      <input class="field" id="pname" placeholder="Product name">
+      <select class="field" id="pcat"><option>RAM</option><option>SSD</option><option>MOTHER BOARDS</option><option>Power Supply</option><option>Cooling Fans</option><option>Processors</option><option>CPU Fans</option><option>Gaming Keyboard</option><option>Keyboard</option><option>Mouse</option><option>Speakers</option><option>Other Accessories</option></select>
+      <input class="field" id="pprice" type="number" min="0" placeholder="Price (LKR)">
+      <input class="field" id="pstock" type="number" min="0" placeholder="Stock quantity">
+      <input class="field" id="pimage" placeholder="Product image URL (https://...)">
+    </div><div style="display:flex;gap:9px;margin-top:13px;flex-wrap:wrap"><button class="primary-btn" onclick="saveProduct()">SAVE PRODUCT</button><button class="secondary-btn" onclick="clearForm()">CLEAR</button></div></div>
+    <div class="panel"><h3>Manage Products</h3><div id="adminProducts"></div></div>
+    <div class="panel"><h3>Customer Orders</h3><div id="adminOrders"><p class="notice">Loading orders...</p></div><button class="secondary-btn" onclick="loadOrders()" style="margin-top:12px">Refresh orders</button></div>
+  </section>
+</main>
+
+<footer id="contact"><div class="wrap"><div class="footer-grid"><div><h3>ZOUL TECH HUB</h3><p>EMPOWERING YOUR DIGITAL WORLD.<br>Your destination for PC components, gaming gear and everyday tech accessories.</p></div><div><b>Explore</b><p><a href="#products-section">Shop products</a><br><a href="#collections">Categories</a><br><a href="#support">Why Zoul</a></p></div><div><b>Need help?</b><p>Contact us through WhatsApp to ask about products, availability and orders.</p><button class="secondary-btn" onclick="openWhatsApp()">CHAT WITH US ↗</button></div></div><div class="footer-bottom"><span>© <span id="year"></span> ZOUL TECH HUB. All rights reserved.</span><span>EMPOWERING YOUR DIGITAL WORLD</span></div></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const WA_NUMBER = "94787256886";
+let products = [];
+let cart = JSON.parse(localStorage.getItem("zoulCart") || "[]");
+let category = "All";
+let isAdmin = false;
+let adminPin = "";
+let slideIndex = 0;
+let slideTimer;
+
+const money = n => "Rs. " + Number(n || 0).toLocaleString("en-LK");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
+async function api(path, options = {}) {
+  const headers = {"Content-Type":"application/json",...(options.headers || {})};
+  if (adminPin) headers["X-Admin-Pin"] = adminPin;
+  const response = await fetch("/api/" + path, {...options,headers});
+  const data = await response.json().catch(()=>({error:"Invalid server response"}));
+  if (!response.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+async function loadProducts(){
+  const holder=document.getElementById("products");
+  try{products=await api("products");renderProducts();if(isAdmin)renderAdmin()}
+  catch(error){holder.innerHTML='<div class="empty-state">Unable to load products. Please refresh the page.</div>';console.error(error)}
+}
+function showPage(page){
+  document.getElementById("storePage").style.display=page==="store"?"block":"none";
+  ["cartPage","adminPage"].forEach(id=>document.getElementById(id).classList.toggle("active",id===(page==="cart"?"cartPage":"adminPage")));
+  document.querySelector(".hero").style.display=page==="store"?"block":"none";
+  document.querySelector(".trust-strip").style.display=page==="store"?"grid":"none";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showStore(){showPage("store");loadProducts();closeMenu()}
+function showCart(){showPage("cart");renderCart();closeMenu()}
+function goToProducts(){showStore();setTimeout(()=>document.getElementById("products-section").scrollIntoView({behavior:"smooth"}),80)}
+function chooseCategory(name){showStore();category=name;setTimeout(()=>{renderProducts();document.getElementById("products-section").scrollIntoView({behavior:"smooth"})},80)}
+function toggleMenu(){document.getElementById("mainNav").classList.toggle("open")}
+function closeMenu(){document.getElementById("mainNav").classList.remove("open")}
+async function adminLogin(){
+  const pin=prompt("Enter Admin PIN:");if(pin===null)return;
+  try{
+    const response=await fetch("/api/admin/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Pin":pin},body:"{}"});
+    if(!response.ok){toast("Incorrect Admin PIN");return}
+    adminPin=pin;isAdmin=true;showPage("admin");await loadProducts();await loadOrders();renderAdmin();
+  }catch(error){toast("Admin login failed. Please try again.")}
+}
+function logout(){isAdmin=false;adminPin="";showStore();toast("Logged out")}
+function renderProducts(){
+  const q=(document.getElementById("search")?.value||"").toLowerCase().trim();
+  const sort=document.getElementById("sort")?.value||"";
+  let list=products.filter(p=>(category==="All"||p.cat===category)&&(`${p.name} ${p.cat}`).toLowerCase().includes(q));
+  if(sort==="low")list.sort((a,b)=>Number(a.price)-Number(b.price));
+  if(sort==="high")list.sort((a,b)=>Number(b.price)-Number(a.price));
+  const cats=["All",...new Set(products.map(p=>p.cat).filter(Boolean))];
+  document.getElementById("categories").innerHTML=cats.map(c=>`<button class="category-chip ${c===category?"active":""}" onclick="setCategory('${esc(c)}')">${esc(c)}</button>`).join("");
+  document.getElementById("products").innerHTML=list.length?list.map(p=>`
+    <article class="product-card">
+      <div class="product-image">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">`:'<span style="font-size:48px;opacity:.35">▧</span>'}</div>
+      <div class="product-body"><div class="product-cat">${esc(p.cat)}</div><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><div class="stock">${Number(p.stock)>0?`● In stock: ${Number(p.stock)}`:"○ Out of stock"}</div><button class="primary-btn" onclick="addCart(${Number(p.id)})" ${Number(p.stock)<=0?"disabled":""}>ADD TO CART&nbsp; +</button></div>
+    </article>`).join(""):'<div class="empty-state">No products found. Try another search or category.</div>';
+  updateCount();
+}
+function setCategory(c){category=c;renderProducts()}
+function addCart(id){
+  const p=products.find(x=>Number(x.id)===Number(id));if(!p||Number(p.stock)<=0)return;
+  const item=cart.find(x=>Number(x.id)===Number(id));
+  if(item){if(item.qty>=Number(p.stock)){toast("Not enough stock available");return}item.qty++}
+  else cart.push({id:Number(id),qty:1});
+  saveCart();toast("Added to your cart");
+}
+function saveCart(){localStorage.setItem("zoulCart",JSON.stringify(cart));updateCount()}
+function updateCount(){document.getElementById("count").textContent=cart.reduce((n,x)=>n+Number(x.qty||0),0)}
+function renderCart(){
+  let total=0;const rows=cart.map(item=>{
+    const p=products.find(x=>Number(x.id)===Number(item.id));if(!p)return "";
+    total+=Number(p.price)*item.qty;
+    return `<div class="cart-row"><div><b>${esc(p.name)}</b><div class="notice">${money(p.price)} each</div></div><div class="qty-controls"><button onclick="changeQty(${p.id},-1)">−</button><b>${item.qty}</b><button onclick="changeQty(${p.id},1)">+</button></div><button class="small-btn" onclick="removeCart(${p.id})">Remove</button></div>`;
+  }).join("");
+  document.getElementById("cartItems").innerHTML=rows||'<div class="empty-state">Your cart is empty. Explore products and add something you love.</div>';
+  document.getElementById("total").textContent=money(total);updateCount();
+}
+function changeQty(id,n){
+  const item=cart.find(x=>Number(x.id)===Number(id));const p=products.find(x=>Number(x.id)===Number(id));if(!item||!p)return;
+  item.qty+=n;if(item.qty<=0)cart=cart.filter(x=>Number(x.id)!==Number(id));
+  else if(item.qty>Number(p.stock)){item.qty=Number(p.stock);toast("Stock limit reached")}
+  saveCart();renderCart();
+}
+function removeCart(id){cart=cart.filter(x=>Number(x.id)!==Number(id));saveCart();renderCart()}
+async function checkout(){
+  if(!cart.length){toast("Your cart is empty");return}
+  const name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim();
+  if(!name||!phone||!address){toast("Please fill in all customer details");return}
+  const items=cart.map(item=>({id:item.id,qty:item.qty}));
+  try{
+    const data=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,phone,address,items})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Order failed");return d});
+    let total=0;const lines=[];
+    for(const item of cart){const p=products.find(x=>Number(x.id)===Number(item.id));if(!p)continue;total+=Number(p.price)*item.qty;lines.push(`${p.name} x ${item.qty} = ${money(Number(p.price)*item.qty)}`)}
+    const message=["NEW ORDER - ZOUL TECH HUB",`Order ID: ${data.orderId}`,"",...lines,"",`TOTAL: ${money(total)}`,`Customer: ${name}`,`Phone: ${phone}`,`Address: ${address}`,"","Please confirm my order."].join("\n");
+    window.location.href="https://api.whatsapp.com/send?phone="+WA_NUMBER+"&text="+encodeURIComponent(message);
+    cart=[];saveCart();
+  }catch(error){toast("Order failed: "+error.message)}
+}
+async function saveProduct(){
+  if(!isAdmin)return;
+  const name=document.getElementById("pname").value.trim(),cat=document.getElementById("pcat").value,price=Number(document.getElementById("pprice").value),stock=Number(document.getElementById("pstock").value),image=document.getElementById("pimage").value.trim(),id=document.getElementById("editId").value;
+  if(!name||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0){toast("Enter valid product details");return}
+  if(image&&!/^https:\/\/\S+$/i.test(image)){toast("Image URL must start with https://");return}
+  try{await api(id?"products/"+id:"products",{method:id?"PUT":"POST",body:JSON.stringify({name,cat,price,stock,image})});clearForm();await loadProducts();renderAdmin();toast("Product saved successfully")}
+  catch(error){toast(error.message)}
+}
+function clearForm(){["editId","pname","pprice","pstock","pimage"].forEach(id=>document.getElementById(id).value="");document.getElementById("pcat").selectedIndex=0;document.getElementById("formTitle").textContent="Add a Product"}
+function renderAdmin(){
+  document.getElementById("adminProducts").innerHTML=products.map(p=>`<div class="admin-list-item"><div><b>${esc(p.name)}</b><div class="notice">${esc(p.cat)} · ${money(p.price)} · Stock: ${p.stock}</div></div><div class="admin-actions"><button class="small-btn" onclick="editProduct(${p.id})">Edit</button><button class="small-btn" onclick="deleteProduct(${p.id})">Delete</button></div></div>`).join("")||'<p class="notice">No products added yet.</p>';
+}
+function editProduct(id){
+  if(!isAdmin)return;const p=products.find(x=>Number(x.id)===Number(id));if(!p)return;
+  document.getElementById("editId").value=p.id;document.getElementById("pname").value=p.name;document.getElementById("pcat").value=p.cat;document.getElementById("pprice").value=p.price;document.getElementById("pstock").value=p.stock;document.getElementById("pimage").value=p.image||"";document.getElementById("formTitle").textContent="Edit Product";window.scrollTo({top:0,behavior:"smooth"});
+}
+async function deleteProduct(id){
+  if(!isAdmin||!confirm("Delete this product?"))return;
+  try{await api("products/"+id,{method:"DELETE"});cart=cart.filter(x=>Number(x.id)!==Number(id));saveCart();await loadProducts();renderAdmin();toast("Product deleted")}
+  catch(error){toast(error.message)}
+}
+async function loadOrders(){
+  if(!isAdmin)return;const box=document.getElementById("adminOrders");box.innerHTML='<p class="notice">Loading orders...</p>';
+  try{
+    const orders=await api("orders");
+    box.innerHTML=orders.length?orders.map(o=>{
+      let items=[];try{items=JSON.parse(o.items||"[]")}catch{}
+      const details=items.map(i=>`${esc(i.name)} × ${i.qty}`).join(", ");
+      return `<div class="admin-list-item" style="align-items:flex-start"><div style="min-width:0"><b>Order #${o.id} · ${esc(o.customer_name)}</b><div class="notice">${esc(o.customer_phone)} · ${esc(o.delivery_address)}</div><div class="notice">${details}</div><b style="color:var(--cyan)">${money(o.total)}</b></div><div style="display:grid;gap:7px;min-width:140px"><select class="field" id="status-${o.id}">${["Pending","Confirmed","Delivered","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><button class="small-btn" onclick="updateOrderStatus(${o.id})">Update status</button></div></div>`;
+    }).join(""):'<p class="notice">No orders yet.</p>';
+  }catch(error){box.innerHTML=`<p class="notice">${esc(error.message)}. Check admin access and API.</p>`}
+}
+async function updateOrderStatus(id){
+  const status=document.getElementById("status-"+id).value;
+  try{await api("orders/"+id+"/status",{method:"PATCH",body:JSON.stringify({status})});toast("Order status updated");loadOrders()}
+  catch(error){toast(error.message)}
+}
+function openWhatsApp(){window.open("https://wa.me/"+WA_NUMBER,"_blank","noopener")}
+function setSlide(index){
+  const slides=[...document.querySelectorAll(".slide")],dots=[...document.querySelectorAll(".dot")];
+  slideIndex=(index+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle("active",i===slideIndex));dots.forEach((d,i)=>d.classList.toggle("active",i===slideIndex));
+}
+function changeSlide(direction){setSlide(slideIndex+direction);restartSlider()}
+function restartSlider(){clearInterval(slideTimer);slideTimer=setInterval(()=>setSlide(slideIndex+1),6000)}
+document.getElementById("year").textContent=new Date().getFullYear();
+showStore();restartSlider();
+</script>
+</body>
+</html>

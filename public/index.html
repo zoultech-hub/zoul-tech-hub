@@ -186,7 +186,17 @@ footer{
 <body>
 
 <header>
-  <div class="logo">⚡ ZOUL TECH HUB</div>
+ <div class="logo">
+  <img src="assets/Zoul tech Hub.png" alt="ZOUL TECH HUB">
+</div>
+
+.logo img {
+  width: 190px;
+  height: 55px;
+  object-fit: contain;
+  display: block;
+}
+  
   <nav>
     <button onclick="showCart()">🛒 Cart (<span id="count">0</span>)</button>
     <button onclick="adminLogin()">Admin</button>

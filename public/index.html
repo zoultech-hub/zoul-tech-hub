@@ -65,6 +65,67 @@ input::placeholder,textarea::placeholder{color:#818181}
 footer{text-align:center;padding:30px 15px;color:#858585;border-top:1px solid rgba(255,255,255,.08);background:#080808;font-size:13px}
 @media(max-width:700px){header{padding:13px 5%}.logo img{width:155px;height:48px}nav{width:100%}nav button{flex:1}.hero{min-height:390px;padding:48px 6%}.hero:before{right:-22%;top:16%;width:75%;height:67%;opacity:.55}.hero:after{right:0;width:65%}.hero h1{max-width:90%;font-size:clamp(32px,9vw,46px)}main{padding:30px 5% 42px}.toolbar select{max-width:none}.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}.card img{height:145px}.card-body{padding:13px}.card-body h3{font-size:15px}.price{font-size:18px}.panel{padding:15px}}
 
+  /* ZOUL TECH HUB LOGO & BRAND */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.logo img {
+  width: 92px;
+  height: 64px;
+  object-fit: contain;
+  display: block;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.brand-copy strong {
+  font-size: clamp(19px, 2vw, 27px);
+  font-weight: 950;
+  letter-spacing: 1.5px;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(39, 200, 255, .35);
+  white-space: nowrap;
+}
+
+.brand-copy span {
+  margin-top: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #27c8ff;
+  white-space: nowrap;
+}
+
+/* MOBILE LOGO */
+@media (max-width: 700px) {
+  .logo {
+    gap: 9px;
+  }
+
+  .logo img {
+    width: 58px;
+    height: 48px;
+  }
+
+  .brand-copy strong {
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+  .brand-copy span {
+    font-size: 7px;
+    letter-spacing: 1.2px;
+  }
+}
 </style>
 </head>
 <body>
@@ -72,6 +133,8 @@ footer{text-align:center;padding:30px 15px;color:#858585;border-top:1px solid rg
 <header>
  <div class="logo">
   <img src="assets/Zoul tech Hub.png" alt="ZOUL TECH HUB">
+    <strong>ZOUL TECH HUB</strong>
+    <span>EMPOWERING YOUR DIGITAL WORLD</span>
 </div>
 <nav>
     <button onclick="showCart()">🛒 Cart (<span id="count">0</span>)</button>
@@ -137,6 +200,8 @@ footer{text-align:center;padding:30px 15px;color:#858585;border-top:1px solid rg
           <option>Mouse</option>
           <option>Speakers</option>
           <option>Other Accessories</option>
+           <option>VGA Cards</option>
+           <option>PC Builds</option>
         </select>
         <input id="pprice" type="number" min="0" placeholder="Price (LKR)">
         <input id="pstock" type="number" min="0" placeholder="Stock Quantity">

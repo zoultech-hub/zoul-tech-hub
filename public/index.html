@@ -38,7 +38,7 @@ header{
   padding:17px 6%;
   background:rgba(7,11,22,.88);
   border-bottom:1px solid var(--line);
-  backdrop-filter:blur(18px);
+  backdrop-filter:none;
   display:flex;justify-content:space-between;align-items:center;
   flex-wrap:wrap;gap:15px;
 }
@@ -48,6 +48,20 @@ header{
   color:#fff;
   text-shadow:0 0 22px rgba(56,189,248,.32);
 }
+
+.logo{
+  display:flex;
+  align-items:center;
+  flex-shrink:0;
+}
+.logo img{
+  width:190px;
+  height:55px;
+  object-fit:contain;
+  display:block;
+  filter:none;
+}
+
 .logo::first-letter{color:var(--cyan)}
 nav{display:flex;gap:9px;flex-wrap:wrap}
 button,.btn{
@@ -190,12 +204,6 @@ footer{
   <img src="assets/Zoul tech Hub.png" alt="ZOUL TECH HUB">
 </div>
 
-.logo img {
-  width: 190px;
-  height: 55px;
-  object-fit: contain;
-  display: block;
-}
   
   <nav>
     <button onclick="showCart()">🛒 Cart (<span id="count">0</span>)</button>

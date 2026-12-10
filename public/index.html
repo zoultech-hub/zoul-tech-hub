@@ -637,6 +637,29 @@ body.compare-open{overflow:hidden}
   .mini-grid{grid-template-columns:1fr}
 }
 
+
+/* ===== ADMIN WHATSAPP QUICK REPLY CENTER ===== */
+.wa-admin{margin:24px 0 28px;border:1px solid rgba(37,211,102,.28);background:linear-gradient(145deg,#111d19,#111 72%)}
+.wa-admin-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.wa-admin-head h3{font-size:22px;margin:5px 0}
+.wa-kicker{font-size:10px;letter-spacing:2px;font-weight:900;color:#86efac}
+.wa-online{font-size:10px;letter-spacing:1px;color:#86efac;border:1px solid rgba(134,239,172,.28);border-radius:30px;padding:7px 10px}
+.wa-admin-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,.8fr);gap:18px}
+.wa-compose{display:grid;gap:8px}
+.wa-compose label{font-size:12px;font-weight:800;color:#d1fae5;margin-top:5px}
+.wa-compose input,.wa-compose select,.wa-compose textarea{background:#0d1512;border-color:rgba(134,239,172,.22);color:#f0fdf4}
+.wa-compose-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:5px}
+.wa-compose-actions button{flex:1}
+.wa-compose-actions .wa-secondary{background:#252525;color:#e5e7eb;border-color:#444;box-shadow:none}
+.wa-disclaimer{font-size:11px;color:#a7b8ad;margin:4px 0}
+.wa-quick-panel{padding:15px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(134,239,172,.13)}
+.wa-quick-panel h4{margin:0 0 12px}
+.wa-quick{display:block;width:100%;margin:7px 0;text-align:left;background:#17221c;color:#dcfce7;border:1px solid rgba(134,239,172,.17);box-shadow:none;padding:10px 12px;font-size:12px}
+.wa-quick:hover{border-color:#25d366}
+.wa-note{margin-top:15px;padding:12px;border-radius:10px;background:rgba(163,230,53,.07);color:#b8c5b8;font-size:11px;line-height:1.6}
+.wa-note b{color:#d9f99d}
+@media(max-width:720px){.wa-admin-grid{grid-template-columns:1fr}.wa-admin-head h3{font-size:19px}}
+
 </style>
 </head>
 <body>
@@ -886,6 +909,56 @@ body.compare-open{overflow:hidden}
       <button class="btn" onclick="saveProduct()">SAVE PRODUCT</button>
       <button class="btn" onclick="clearForm()">CLEAR</button>
     </div>
+
+    <section class="wa-admin panel" id="adminWhatsAppCenter">
+      <div class="wa-admin-head">
+        <div>
+          <span class="wa-kicker">CUSTOMER COMMUNICATION</span>
+          <h3>💬 WhatsApp Reply Center</h3>
+          <p class="muted">Create a friendly reply and continue the conversation directly in WhatsApp.</p>
+        </div>
+        <span class="wa-online">● WHATSAPP</span>
+      </div>
+      <div class="wa-admin-grid">
+        <div class="wa-compose">
+          <label for="waCustomerName">Customer Name</label>
+          <input id="waCustomerName" placeholder="e.g. Kasun">
+          <label for="waCustomerPhone">Customer WhatsApp Number</label>
+          <input id="waCustomerPhone" type="tel" inputmode="tel" placeholder="07X XXX XXXX">
+          <small class="muted">Sri Lankan numbers: enter 07XXXXXXXX or 947XXXXXXXX.</small>
+          <label for="waReplyTemplate">Choose Quick Reply</label>
+          <select id="waReplyTemplate" onchange="applyWhatsAppTemplate()">
+            <option value="welcome">👋 Welcome / Greeting</option>
+            <option value="price">💰 Price Details</option>
+            <option value="stock">📦 Stock Availability</option>
+            <option value="warranty">🛡️ Warranty Information</option>
+            <option value="delivery">🚚 Delivery Information</option>
+            <option value="repair">🛠️ Repair Inquiry</option>
+            <option value="thanks">❤️ Thank You</option>
+            <option value="custom">✍️ Custom Message</option>
+          </select>
+          <label for="waReplyMessage">Your Message</label>
+          <textarea id="waReplyMessage" rows="7" placeholder="Type your reply here..."></textarea>
+          <div class="wa-compose-actions">
+            <button type="button" onclick="sendAdminWhatsAppReply()">SEND VIA WHATSAPP ↗</button>
+            <button type="button" class="wa-secondary" onclick="clearWhatsAppComposer()">CLEAR</button>
+          </div>
+          <p class="wa-disclaimer">WhatsApp will open with the message ready to send. Review it and press Send in WhatsApp.</p>
+        </div>
+        <aside class="wa-quick-panel">
+          <h4>✨ Quick Reply Library</h4>
+          <button type="button" class="wa-quick" onclick="selectWhatsAppTemplate('welcome')">👋 Welcome Message</button>
+          <button type="button" class="wa-quick" onclick="selectWhatsAppTemplate('price')">💰 Price Details</button>
+          <button type="button" class="wa-quick" onclick="selectWhatsAppTemplate('stock')">📦 Stock Available</button>
+          <button type="button" class="wa-quick" onclick="selectWhatsAppTemplate('warranty')">🛡️ Warranty Details</button>
+          <button type="button" class="wa-quick" onclick="selectWhatsAppTemplate('delivery')">🚚 Delivery Details</button>
+          <button type="button" class="wa-quick" onclick="selectWhatsAppTemplate('repair')">🛠️ Repair Support</button>
+          <button type="button" class="wa-quick" onclick="selectWhatsAppTemplate('thanks')">❤️ Thank You</button>
+          <div class="wa-note"><b>Note</b><br>මේ Quick Replies භාවිතයෙන් Customerගේ WhatsApp Chat එක විවෘත කරගන්න පුළුවන්. Incoming WhatsApp Messages ස්වයංක්‍රීයව මෙහි පෙන්වීමට පසුව Meta WhatsApp Cloud API + Webhook සම්බන්ධ කළ යුතුයි.</div>
+        </aside>
+      </div>
+    </section>
+
     <h3>Manage Products</h3>
     <div id="adminProducts"></div>
     <button class="btn" onclick="logout()">LOG OUT</button>
@@ -1604,6 +1677,63 @@ async function saveProduct() {
   } catch (error) {
     alert(error.message);
   }
+}
+
+
+const WA_REPLY_TEMPLATES = {
+  welcome: name => `Hi${name ? " " + name : ""}! 👋😊\nThank you for contacting ZOUL TECH HUB ❤️\nHow can we help you today? 💻🎮`,
+  price: name => `Hi${name ? " " + name : ""}! 😊\nThank you for your inquiry. ❤️\nPlease let us know the product/model you are interested in. We will share the latest price and details with you. 💰`,
+  stock: name => `Hi${name ? " " + name : ""}! 👋\nThank you for checking with ZOUL TECH HUB. 📦\nWe will confirm the latest stock availability and get back to you shortly. 😊`,
+  warranty: name => `Hi${name ? " " + name : ""}! 🛡️😊\nThank you for your inquiry.\nWarranty period and conditions depend on the specific product. Please share the product name or your invoice/order details so we can confirm the correct warranty information. ❤️`,
+  delivery: name => `Hi${name ? " " + name : ""}! 🚚😊\nIslandwide delivery options can be discussed with our team. Please share your location and the product you are interested in so we can confirm the available delivery method and charges. ❤️`,
+  repair: name => `Hi${name ? " " + name : ""}! 🛠️😊\nThank you for contacting ZOUL TECH HUB.\nPlease tell us your device type and the issue you are experiencing. Our team will guide you on the next steps. 💻`,
+  thanks: name => `Thank you${name ? " " + name : ""} for choosing ZOUL TECH HUB! ❤️🙏\nWe appreciate your support. Have a great day! 😊`,
+  custom: name => `Hi${name ? " " + name : ""}! 👋😊\n`
+};
+
+function selectWhatsAppTemplate(key) {
+  const select = document.getElementById("waReplyTemplate");
+  if (!select) return;
+  select.value = key;
+  applyWhatsAppTemplate();
+}
+function applyWhatsAppTemplate() {
+  const key = document.getElementById("waReplyTemplate")?.value || "welcome";
+  const name = document.getElementById("waCustomerName")?.value.trim() || "";
+  const message = document.getElementById("waReplyMessage");
+  if (message) message.value = (WA_REPLY_TEMPLATES[key] || WA_REPLY_TEMPLATES.custom)(name);
+}
+function normalizeSriLankanWhatsApp(value) {
+  let digits = String(value || "").replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("0") && digits.length === 10) digits = "94" + digits.slice(1);
+  if (digits.length === 9) digits = "94" + digits;
+  if (!/^94\d{9}$/.test(digits)) return "";
+  return digits;
+}
+function sendAdminWhatsAppReply() {
+  const rawPhone = document.getElementById("waCustomerPhone")?.value || "";
+  const phone = normalizeSriLankanWhatsApp(rawPhone);
+  const message = document.getElementById("waReplyMessage")?.value.trim() || "";
+  if (!phone) {
+    alert("Please enter a valid Sri Lankan WhatsApp number (07XXXXXXXX or 947XXXXXXXX).");
+    return;
+  }
+  if (!message) {
+    alert("Please write a message before opening WhatsApp.");
+    return;
+  }
+  const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+function clearWhatsAppComposer() {
+  ["waCustomerName","waCustomerPhone","waReplyMessage"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  const template = document.getElementById("waReplyTemplate");
+  if (template) template.value = "welcome";
+  applyWhatsAppTemplate();
 }
 
 function renderAdmin() {

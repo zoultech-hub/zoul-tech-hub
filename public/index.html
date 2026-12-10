@@ -60,6 +60,7 @@ input::placeholder,textarea::placeholder{color:#818181}
 .price{color:var(--green);font-weight:900;font-size:20px}.muted{color:var(--muted);font-size:13px}.card button{margin-top:10px;width:100%}
 .panel{background:linear-gradient(145deg,#1b1b1b,#111);border:1px solid rgba(255,255,255,.10);border-radius:13px;padding:20px;margin:20px 0;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .panel h3{margin-top:0}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.warranty-chip{display:inline-flex;align-items:center;gap:6px;margin:7px 0;padding:6px 10px;border:1px solid rgba(163,240,68,.28);border-radius:20px;background:rgba(163,240,68,.08);color:#c9f79b;font-size:12px;font-weight:800}.warranty-details{margin:5px 0 10px;color:#b9c6d9;font-size:12px}.warranty-admin-note{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.22);color:#b9dff3;font-size:12px}
 .hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1;min-width:90px}
 #cartItems .panel{display:flex;flex-direction:column;gap:8px}#cartItems .actions{max-width:300px}
 #total{color:var(--green)}#adminProducts .panel{border-left:3px solid var(--green)}
@@ -895,7 +896,7 @@ body.compare-open{overflow:hidden}
           <option>Gaming Keyboard</option>
           <option>Keyboard</option>
           <option>Mouse</option>
-          <option>Monitors</option>
+          <option>Mouse</option>
           <option>Speakers</option>
           <option>Other Accessories</option>
            <option>VGA Cards</option>
@@ -905,6 +906,28 @@ body.compare-open{overflow:hidden}
         <input id="pstock" type="number" min="0" placeholder="Stock Quantity">
         <input id="pimage" placeholder="Image URL (https://...)">
       </div>
+      <h3 style="margin:22px 0 10px">🛡️ Product Warranty Details</h3>
+      <div class="form-grid">
+        <select id="pwarrantyType" aria-label="Warranty Type">
+          <option value="">Select Warranty Type</option>
+          <option value="Seller Warranty">Seller Warranty</option>
+          <option value="Brand Warranty">Brand Warranty</option>
+          <option value="Replacement Warranty">Replacement Warranty</option>
+          <option value="No Warranty">No Warranty</option>
+        </select>
+        <select id="pwarrantyPeriod" aria-label="Warranty Period">
+          <option value="">Select Warranty Period</option>
+          <option>7 Days</option><option>1 Month</option><option>3 Months</option>
+          <option>6 Months</option><option>1 Year</option><option>2 Years</option>
+          <option value="Custom">Custom</option><option value="No Warranty">No Warranty</option>
+        </select>
+        <input id="pwarrantyCustom" placeholder="Custom period (e.g. 18 Months)" maxlength="40">
+      </div>
+      <div class="form-grid" style="margin-top:12px">
+        <textarea id="pwarrantyConditions" rows="3" placeholder="Warranty Conditions (e.g. Physical damage not covered)"></textarea>
+        <textarea id="pwarrantyNotes" rows="3" placeholder="Warranty Notes (e.g. Keep purchase invoice)"></textarea>
+      </div>
+      <p class="warranty-admin-note">Important: Enter only the warranty actually provided for this product. Warranty details will be sent with the product data to the website API.</p>
       <br>
       <button class="btn" onclick="saveProduct()">SAVE PRODUCT</button>
       <button class="btn" onclick="clearForm()">CLEAR</button>
@@ -1025,6 +1048,14 @@ let recentViewed = JSON.parse(localStorage.getItem("zoulRecentViewed") || "[]").
 function productName(p){ return p?.name ?? p?.product_name ?? p?.title ?? "Product"; }
 function productPrice(p){ return Number(p?.price ?? p?.selling_price ?? 0); }
 function productStock(p){ return Number(p?.stock ?? p?.stock_quantity ?? 0); }
+function productWarrantyLabel(p){
+  const type = String(p?.warranty_type || "").trim();
+  const period = String(p?.warranty_period || "").trim();
+  const legacy = String(p?.warranty || "").trim();
+  if (type === "No Warranty" || period === "No Warranty" || legacy === "No Warranty") return "No Warranty";
+  if (type && period) return `${type} · ${period}`;
+  return legacy || (period && period !== "Custom" ? period : "");
+}
 function isWishlisted(id){ return wishlist.includes(Number(id)); }
 
 function updateWishlistCount(){
@@ -1320,7 +1351,8 @@ function openCompare() {
     ["Price", p => money(p.price ?? p.selling_price ?? 0)],
     ["Availability", p => Number(p.stock ?? p.stock_quantity ?? 0) > 0 ? `In stock (${Number(p.stock ?? p.stock_quantity)} available)` : "Out of stock"],
     ["Description", p => esc(p.description || "Contact us for details")],
-    ["Warranty", p => esc(p.warranty || p.warranty_period || "Please confirm with our team")]
+    ["Warranty", p => esc(productWarrantyLabel(p) || "Please confirm with our team")],
+    ["Warranty Conditions", p => esc(p.warranty_conditions || p.warranty_notes || "Please contact our team for details")]
   ];
 
   document.getElementById("compareContent").innerHTML = `
@@ -1419,6 +1451,8 @@ function renderProducts() {
           <h3 onclick="recordRecent(${productId})" class="product-title-click">${esc(name)}</h3>
           ${priceHtml}
           <p class="muted">${stock > 0 ? "In Stock: " + stock : "Out of Stock"}</p>
+          ${productWarrantyLabel(p) ? `<div class="warranty-chip">🛡️ ${esc(productWarrantyLabel(p))}</div>` : ""}
+          ${p.warranty_conditions ? `<details class="warranty-details"><summary>Warranty conditions</summary><p>${esc(p.warranty_conditions)}</p>${p.warranty_notes ? `<p>${esc(p.warranty_notes)}</p>` : ""}</details>` : (p.warranty_notes ? `<p class="warranty-details">${esc(p.warranty_notes)}</p>` : "")}
           ${p.description ? `<p class="product-description">${esc(p.description)}</p>` : ""}
           <button class="btn" onclick="addCart(${productId})"
             ${stock <= 0 ? "disabled" : ""}>ADD TO CART</button>
@@ -1631,10 +1665,12 @@ async function checkout() {
 }
 
 function clearForm() {
-  ["editId","pname","pprice","pstock","pimage"].forEach(id => {
+  ["editId","pname","pprice","pstock","pimage","pwarrantyCustom","pwarrantyConditions","pwarrantyNotes"].forEach(id => {
     document.getElementById(id).value = "";
   });
   document.getElementById("pcat").selectedIndex = 0;
+  document.getElementById("pwarrantyType").value = "";
+  document.getElementById("pwarrantyPeriod").value = "";
 }
 
 async function saveProduct() {
@@ -1645,6 +1681,16 @@ async function saveProduct() {
   const price = Number(document.getElementById("pprice").value);
   const stock = Number(document.getElementById("pstock").value);
   const image = document.getElementById("pimage").value.trim();
+  const warranty_type = document.getElementById("pwarrantyType").value;
+  const warrantyPeriodChoice = document.getElementById("pwarrantyPeriod").value;
+  const warranty_period = warrantyPeriodChoice === "Custom"
+    ? document.getElementById("pwarrantyCustom").value.trim()
+    : warrantyPeriodChoice;
+  const warranty_conditions = document.getElementById("pwarrantyConditions").value.trim();
+  const warranty_notes = document.getElementById("pwarrantyNotes").value.trim();
+  const warranty = warranty_type === "No Warranty" || warranty_period === "No Warranty"
+    ? "No Warranty"
+    : [warranty_type, warranty_period].filter(Boolean).join(" - ");
   const id = document.getElementById("editId").value;
 
   if (!name || !Number.isFinite(price) || price <= 0 ||
@@ -1655,17 +1701,25 @@ async function saveProduct() {
   if (image && !/^https:\/\/\S+$/i.test(image)) {
     return alert("Image URL must start with https://");
   }
+  if (warranty_type && warranty_type !== "No Warranty" && !warranty_period) {
+    return alert("Please select or enter the warranty period.");
+  }
+  if (warrantyPeriodChoice === "Custom" && !warranty_period) {
+    return alert("Please enter the custom warranty period.");
+  }
+
+  const productPayload = {name,cat,price,stock,image,warranty,warranty_type,warranty_period,warranty_conditions,warranty_notes};
 
   try {
     if (id) {
       await api("products/" + id, {
         method: "PUT",
-        body: JSON.stringify({name,cat,price,stock,image})
+        body: JSON.stringify(productPayload)
       });
     } else {
       await api("products", {
         method: "POST",
-        body: JSON.stringify({name,cat,price,stock,image})
+        body: JSON.stringify(productPayload)
       });
     }
 
@@ -1742,6 +1796,7 @@ function renderAdmin() {
       <div class="panel">
         <b>${esc(p.name)}</b> - ${money(p.price)}
         <p class="muted">${esc(p.cat)} | Stock: ${p.stock}</p>
+        ${productWarrantyLabel(p) ? `<p class="warranty-chip">🛡️ ${esc(productWarrantyLabel(p))}</p>` : '<p class="muted">Warranty: Not specified</p>'}
         <div class="actions">
           <button onclick="editProduct(${p.id})">Edit</button>
           <button onclick="deleteProduct(${p.id})">Delete</button>
@@ -1762,6 +1817,13 @@ function editProduct(id) {
   document.getElementById("pprice").value = p.price;
   document.getElementById("pstock").value = p.stock;
   document.getElementById("pimage").value = p.image || "";
+  document.getElementById("pwarrantyType").value = p.warranty_type || (p.warranty === "No Warranty" ? "No Warranty" : "");
+  const savedPeriod = p.warranty_period || "";
+  const knownPeriods = ["7 Days","1 Month","3 Months","6 Months","1 Year","2 Years","No Warranty"];
+  document.getElementById("pwarrantyPeriod").value = knownPeriods.includes(savedPeriod) ? savedPeriod : (savedPeriod ? "Custom" : "");
+  document.getElementById("pwarrantyCustom").value = savedPeriod && !knownPeriods.includes(savedPeriod) ? savedPeriod : "";
+  document.getElementById("pwarrantyConditions").value = p.warranty_conditions || "";
+  document.getElementById("pwarrantyNotes").value = p.warranty_notes || "";
 
   window.scrollTo({top: 0, behavior: "smooth"});
 }

@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zoul Tech Hub | PC Store</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&display=swap');
 
 :root{
   --bg:#070b16;
@@ -88,16 +89,23 @@ footer{text-align:center;padding:30px 15px;color:#858585;border-top:1px solid rg
 }
 
 .brand-copy strong {
-  font-family: "Arial Black", "Segoe UI", sans-serif;
-  font-size: clamp(25px, 2.5vw, 36px);
+  font-family: "Orbitron", "Arial Black", "Segoe UI", sans-serif;
+  font-size: clamp(23px, 2.35vw, 34px);
   font-weight: 900;
-  letter-spacing: 1.3px;
+  letter-spacing: 1.8px;
   white-space: nowrap;
-  background: linear-gradient(90deg, #38bdf8 0%, #22d3ee 55%, #8be9ff 100%);
+  background: linear-gradient(100deg, #38bdf8 0%, #22d3ee 48%, #8be9ff 72%, #38bdf8 100%);
+  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-shadow: 0 0 18px rgba(34, 211, 238, .16);
+  text-shadow: 0 0 18px rgba(34, 211, 238, .18);
+  animation: zoulBrandShine 7s ease-in-out infinite;
+}
+
+@keyframes zoulBrandShine {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
 }
 
 .brand-copy span {
@@ -123,8 +131,8 @@ footer{text-align:center;padding:30px 15px;color:#858585;border-top:1px solid rg
   }
 
   .brand-copy strong {
-    font-size: clamp(19px, 5.2vw, 27px);
-    letter-spacing: .7px;
+    font-size: clamp(17px, 4.8vw, 25px);
+    letter-spacing: .8px;
   }
 
   .brand-copy span {
@@ -193,6 +201,165 @@ h2:after{
   }
 }
 
+
+/* ===== SHOPPING CART SLIDE-OUT DRAWER ===== */
+body.cart-open{overflow:hidden}
+.cart-overlay{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:block;
+  pointer-events:none;
+}
+.cart-overlay:not(.hidden){pointer-events:auto}
+.cart-backdrop{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:rgba(0,0,0,.68);
+  opacity:0;
+  box-shadow:none;
+  transition:opacity .28s ease;
+}
+.cart-overlay:not(.hidden) .cart-backdrop{opacity:1}
+.cart-backdrop:hover{transform:none;filter:none;box-shadow:none}
+.cart-drawer{
+  position:absolute;
+  top:0;
+  right:0;
+  width:min(560px,100%);
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  color:var(--text);
+  background:linear-gradient(160deg,#171717 0%,#0b0b0b 100%);
+  border-left:1px solid rgba(163,230,53,.25);
+  box-shadow:-24px 0 70px rgba(0,0,0,.48);
+  transform:translateX(102%);
+  transition:transform .36s cubic-bezier(.2,.75,.25,1);
+}
+.cart-overlay:not(.hidden) .cart-drawer{transform:translateX(0)}
+.cart-drawer-header{
+  flex-shrink:0;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:12px;
+  padding:20px 22px 17px;
+  border-bottom:1px solid rgba(255,255,255,.10);
+  background:rgba(15,15,15,.96);
+}
+.cart-back-btn{
+  grid-column:1/-1;
+  justify-self:start;
+  padding:7px 11px;
+  border:1px solid rgba(255,255,255,.13);
+  background:#202020;
+  color:#f4f7ff;
+  box-shadow:none;
+  font-size:13px;
+}
+.cart-back-btn:hover,.cart-close-btn:hover{
+  border-color:var(--green);
+  box-shadow:0 0 18px rgba(163,230,53,.12);
+}
+.cart-heading h2{margin:3px 0 1px;font-size:23px;letter-spacing:1.4px}
+.cart-heading h2:after{display:none}
+.cart-heading p{margin:0;color:var(--muted);font-size:13px}
+.cart-close-btn{
+  align-self:start;
+  width:39px;
+  height:39px;
+  padding:0;
+  border:1px solid rgba(255,255,255,.14);
+  background:#202020;
+  color:#fff;
+  box-shadow:none;
+  font-size:27px;
+  line-height:1;
+}
+.cart-items{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:16px 20px 10px;
+  overscroll-behavior:contain;
+}
+.cart-item{
+  display:grid;
+  grid-template-columns:86px minmax(0,1fr);
+  gap:13px;
+  position:relative;
+  padding:13px 0;
+  border-bottom:1px solid rgba(255,255,255,.09);
+  animation:cartItemIn .28s ease both;
+}
+@keyframes cartItemIn{
+  from{opacity:0;transform:translateX(12px)}
+  to{opacity:1;transform:translateX(0)}
+}
+.cart-item-image{
+  width:86px;
+  height:86px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border-radius:10px;
+  background:linear-gradient(145deg,#292929,#111);
+  border:1px solid rgba(255,255,255,.10);
+  color:var(--green);
+  font-size:28px;
+}
+.cart-item-image img{width:100%;height:100%;object-fit:cover}
+.cart-item-info{min-width:0;padding-right:4px}
+.cart-item-category{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.cart-item-info h3{margin:2px 0 4px;font-size:14px;line-height:1.35}
+.cart-item-price{color:var(--green);font-size:13px}
+.cart-item-controls{display:flex;align-items:center;gap:12px;margin-top:9px;flex-wrap:wrap}
+.qty-control{display:inline-flex;align-items:center;gap:12px;padding:3px 5px;border:1px solid rgba(255,255,255,.13);border-radius:8px;background:#171717}
+.qty-control button{width:27px;height:27px;padding:0;border:0;border-radius:6px;background:#292929;color:#fff;box-shadow:none}
+.qty-control button:hover{background:var(--green);color:#111;transform:none}
+.qty-control span{min-width:12px;text-align:center;font-weight:800;font-size:13px}
+.cart-remove-btn{padding:5px 2px;border:0;background:transparent;color:#ff8585;box-shadow:none;font-size:12px}
+.cart-remove-btn:hover{background:transparent;color:#ffb0b0;box-shadow:none;transform:none}
+.cart-line-total{position:absolute;right:0;top:15px;color:#f4f7ff;font-size:12px}
+.cart-checkout{
+  flex-shrink:0;
+  max-height:56%;
+  overflow-y:auto;
+  padding:15px 20px 20px;
+  border-top:1px solid rgba(255,255,255,.12);
+  background:rgba(12,12,12,.98);
+  box-shadow:0 -12px 30px rgba(0,0,0,.18);
+}
+.cart-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;color:#c8c8c8;font-size:14px}
+.cart-summary strong{color:var(--green);font-size:22px}
+.cart-delivery-note{margin:0 0 13px;color:#929292;font-size:11px;line-height:1.45}
+.cart-checkout h3{margin:12px 0 10px;font-size:14px}
+.cart-checkout input,.cart-checkout textarea{margin-bottom:9px;padding:11px 12px;font-size:13px}
+.cart-checkout textarea{resize:vertical;min-height:58px}
+.cart-order-btn{width:100%;margin-top:3px}
+.cart-clear-btn{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#b8b8b8;box-shadow:none;font-size:12px}
+.cart-clear-btn:hover{background:#242424;color:#fff;box-shadow:none}
+.cart-empty{min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 12px}
+.cart-empty-icon{font-size:48px;filter:drop-shadow(0 0 16px rgba(163,230,53,.16))}
+.cart-empty h3{margin:12px 0 3px;font-size:20px}
+.cart-empty p{max-width:260px;margin:0 0 18px;color:var(--muted);font-size:13px}
+@media(max-width:600px){
+  .cart-drawer{width:100%;border-left:0}
+  .cart-drawer-header{padding:14px 15px 13px}
+  .cart-items{padding:10px 15px}
+  .cart-checkout{padding:12px 15px 16px;max-height:59%}
+  .cart-item{grid-template-columns:72px minmax(0,1fr);gap:10px}
+  .cart-item-image{width:72px;height:72px}
+  .cart-item-info h3{font-size:13px}
+  .cart-line-total{font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -233,20 +400,35 @@ h2:after{
     <div class="grid" id="products"></div>
   </section>
 
-  <section id="cartPage" class="hidden">
-    <h2>Shopping Cart</h2>
-    <div id="cartItems"></div>
-    <div class="panel">
-      <h3 id="total">Total: Rs. 0</h3>
-      <input id="customer" placeholder="Your Name">
-      <br><br>
-      <input id="phone" placeholder="Your Phone Number">
-      <br><br>
-      <textarea id="address" placeholder="Delivery Address"></textarea>
-      <br><br>
-      <button class="btn" onclick="checkout()">ORDER VIA WHATSAPP</button>
-      <button class="btn" onclick="showStore()">Continue Shopping</button>
-    </div>
+  <section id="cartPage" class="cart-overlay hidden" aria-hidden="true">
+    <button class="cart-backdrop" aria-label="Close shopping cart" onclick="closeCart()"></button>
+    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle"
+      onclick="event.stopPropagation()">
+      <div class="cart-drawer-header">
+        <button class="cart-back-btn" onclick="closeCart()">← Back to Store</button>
+        <div class="cart-heading">
+          <h2 id="cartTitle">YOUR CART</h2>
+          <p id="cartSubtitle">Review your selected items</p>
+        </div>
+        <button class="cart-close-btn" aria-label="Close cart" onclick="closeCart()">×</button>
+      </div>
+
+      <div id="cartItems" class="cart-items"></div>
+
+      <div id="cartCheckout" class="cart-checkout hidden">
+        <div class="cart-summary">
+          <span>Items (<span id="cartQty">0</span>)</span>
+          <strong id="total">Rs. 0</strong>
+        </div>
+        <div class="cart-delivery-note">Delivery details can be confirmed with our team when you place your order.</div>
+        <h3>Customer & Delivery Details</h3>
+        <input id="customer" autocomplete="name" placeholder="Your Name">
+        <input id="phone" type="tel" autocomplete="tel" placeholder="Your Phone Number">
+        <textarea id="address" autocomplete="street-address" placeholder="Delivery Address" rows="2"></textarea>
+        <button class="btn cart-order-btn" onclick="checkout()">ORDER VIA WHATSAPP →</button>
+        <button class="cart-clear-btn" onclick="clearCart()">Clear Cart</button>
+      </div>
+    </aside>
   </section>
 
   <section id="adminPage" class="hidden">
@@ -342,16 +524,41 @@ async function loadProducts() {
 function showStore() {
   document.getElementById("store").classList.remove("hidden");
   document.getElementById("cartPage").classList.add("hidden");
+  document.getElementById("cartPage").setAttribute("aria-hidden", "true");
   document.getElementById("adminPage").classList.add("hidden");
+  document.body.classList.remove("cart-open");
   loadProducts();
 }
 
 function showCart() {
-  document.getElementById("store").classList.add("hidden");
+  document.getElementById("store").classList.remove("hidden");
   document.getElementById("adminPage").classList.add("hidden");
   document.getElementById("cartPage").classList.remove("hidden");
+  document.getElementById("cartPage").setAttribute("aria-hidden", "false");
+  document.body.classList.add("cart-open");
   renderCart();
 }
+
+function closeCart() {
+  document.getElementById("cartPage").classList.add("hidden");
+  document.getElementById("cartPage").setAttribute("aria-hidden", "true");
+  document.body.classList.remove("cart-open");
+}
+
+function clearCart() {
+  if (!cart.length) return;
+  if (!confirm("Are you sure you want to clear your cart?")) return;
+  cart = [];
+  saveCart();
+  renderCart();
+}
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" &&
+      !document.getElementById("cartPage").classList.contains("hidden")) {
+    closeCart();
+  }
+});
 
 async function adminLogin() {
   const pin = prompt("Enter Admin PIN:");
@@ -469,26 +676,54 @@ function updateCount() {
 
 function renderCart() {
   let total = 0;
+  let itemCount = 0;
+  const cartItemsElement = document.getElementById("cartItems");
+  const validItems = cart.filter(item => products.some(p => p.id === item.id));
 
-  document.getElementById("cartItems").innerHTML = cart.map(item => {
+  cartItemsElement.innerHTML = validItems.map(item => {
     const p = products.find(x => x.id === item.id);
     if (!p) return "";
 
     total += p.price * item.qty;
+    itemCount += item.qty;
 
     return `
-      <div class="panel">
-        <b>${esc(p.name)}</b><br>
-        ${money(p.price)} × ${item.qty}
-        <div class="actions">
-          <button onclick="changeQty(${p.id},-1)">−</button>
-          <button onclick="changeQty(${p.id},1)">+</button>
-          <button onclick="removeCart(${p.id})">Remove</button>
+      <article class="cart-item">
+        <div class="cart-item-image">
+          ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.style.display='none'">` : `<span>🖥️</span>`}
         </div>
-      </div>`;
-  }).join("") || "<p>Your cart is empty.</p>";
+        <div class="cart-item-info">
+          <span class="cart-item-category">${esc(p.cat)}</span>
+          <h3>${esc(p.name)}</h3>
+          <strong class="cart-item-price">${money(p.price)}</strong>
+          <div class="cart-item-controls">
+            <div class="qty-control">
+              <button aria-label="Decrease quantity" onclick="changeQty(${p.id},-1)">−</button>
+              <span>${item.qty}</span>
+              <button aria-label="Increase quantity" onclick="changeQty(${p.id},1)">+</button>
+            </div>
+            <button class="cart-remove-btn" onclick="removeCart(${p.id})">Remove</button>
+          </div>
+        </div>
+        <strong class="cart-line-total">${money(p.price * item.qty)}</strong>
+      </article>`;
+  }).join("");
 
-  document.getElementById("total").textContent = "Total: " + money(total);
+  if (!validItems.length) {
+    cartItemsElement.innerHTML = `
+      <div class="cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <h3>Your cart is empty</h3>
+        <p>Looks like you haven't added any products yet.</p>
+        <button class="btn" onclick="closeCart(); document.getElementById('products').scrollIntoView({behavior:'smooth'});">START SHOPPING</button>
+      </div>`;
+  }
+
+  document.getElementById("cartQty").textContent = itemCount;
+  document.getElementById("total").textContent = money(total);
+  document.getElementById("cartSubtitle").textContent =
+    itemCount === 1 ? "1 item in your cart" : `${itemCount} items in your cart`;
+  document.getElementById("cartCheckout").classList.toggle("hidden", itemCount === 0);
 }
 
 function changeQty(id, n) {

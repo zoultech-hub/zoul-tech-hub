@@ -133,6 +133,135 @@ footer{text-align:center;padding:30px 15px;color:#858585;border-top:1px solid rg
     margin-top: 5px;
   }
 }
+
+/* ===== ZOUL TECH HUB: DARK BLUE GAMING BACKGROUND THEME ===== */
+:root{
+  --bg:#070d1c;
+  --surface:#101b31;
+  --surface-2:#162541;
+  --line:rgba(56,189,248,.22);
+  --text:#f4f8ff;
+  --muted:#a9bad5;
+  --blue:#38bdf8;
+  --cyan:#22d3ee;
+  --purple:#647cff;
+  --green:#22d3ee;
+  --shadow:0 18px 50px rgba(0,0,0,.38);
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(14,165,233,.16),transparent 32%),
+    radial-gradient(ellipse at 88% 24%,rgba(34,211,238,.10),transparent 30%),
+    radial-gradient(ellipse at 50% 82%,rgba(37,99,235,.12),transparent 42%),
+    linear-gradient(135deg,#050a16 0%,#09152a 48%,#070d1c 100%);
+  background-attachment:fixed;
+  color:var(--text);
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.16;
+  background-image:
+    linear-gradient(rgba(56,189,248,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(56,189,248,.12) 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:linear-gradient(to bottom,black,transparent 82%);
+}
+header{
+  background:rgba(5,12,27,.91);
+  border-bottom:1px solid rgba(56,189,248,.24);
+  box-shadow:0 8px 28px rgba(0,0,0,.25);
+  backdrop-filter:blur(16px);
+}
+button,.btn{
+  border:1px solid rgba(34,211,238,.42);
+  background:linear-gradient(135deg,#38bdf8,#2563eb);
+  color:#04101f;
+  box-shadow:0 7px 22px rgba(14,165,233,.20);
+}
+button:hover,.btn:hover{
+  box-shadow:0 10px 30px rgba(34,211,238,.30);
+}
+.hero{
+  background:
+    linear-gradient(90deg,rgba(3,9,22,.98) 0%,rgba(5,18,42,.91) 39%,rgba(8,35,66,.38) 72%,rgba(0,10,25,.18) 100%),
+    radial-gradient(ellipse at 76% 52%,rgba(14,165,233,.48),transparent 42%),
+    radial-gradient(ellipse at 91% 18%,rgba(34,211,238,.24),transparent 36%),
+    linear-gradient(120deg,#050a16,#0b2850 56%,#061225);
+  border-color:rgba(56,189,248,.20);
+  box-shadow:inset 0 -45px 80px rgba(0,0,0,.48),0 18px 45px rgba(0,0,0,.18);
+}
+.hero:before{
+  border-color:#142b49;
+  box-shadow:0 0 32px rgba(34,211,238,.14);
+}
+.hero:after{
+  background:linear-gradient(90deg,transparent,#22d3ee,#2563eb);
+  box-shadow:0 15px 0 -5px #173b65,0 22px 45px rgba(34,211,238,.24);
+}
+.hero p:first-child{color:#67e8f9}
+.hero p{color:#c3d5ee}
+h2:after{
+  background:linear-gradient(90deg,#38bdf8,#22d3ee);
+  box-shadow:0 0 12px rgba(34,211,238,.35);
+}
+.card{
+  background:linear-gradient(155deg,rgba(20,39,68,.97),rgba(8,17,34,.98));
+  border:1px solid rgba(96,165,250,.19);
+  box-shadow:0 12px 32px rgba(0,0,0,.30);
+}
+.card:hover{
+  border-color:rgba(34,211,238,.62);
+  box-shadow:0 18px 42px rgba(0,0,0,.40),0 0 24px rgba(34,211,238,.10);
+}
+.card img{
+  background:linear-gradient(135deg,#0c1a30,#18375c);
+  border-bottom-color:rgba(56,189,248,.16);
+}
+.panel{
+  background:linear-gradient(145deg,rgba(19,38,66,.94),rgba(8,17,34,.97));
+  border:1px solid rgba(96,165,250,.20);
+  box-shadow:0 12px 32px rgba(0,0,0,.24);
+}
+.categories button{
+  background:#101f38;
+  color:#c6d8f2;
+  border-color:#294465;
+}
+.categories button:hover{
+  border-color:#22d3ee;
+  color:#fff;
+}
+.categories button.active{
+  background:linear-gradient(135deg,#38bdf8,#22d3ee);
+  border-color:#22d3ee;
+  color:#04101f;
+  box-shadow:0 6px 20px rgba(34,211,238,.22);
+}
+input,select,textarea{
+  background:#0b1830;
+  border-color:#294465;
+  color:var(--text);
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#22d3ee;
+  box-shadow:0 0 0 3px rgba(34,211,238,.13);
+}
+input::placeholder,textarea::placeholder{color:#8198b8}
+footer{
+  background:rgba(4,10,22,.92);
+  color:#9db2d0;
+  border-top:1px solid rgba(56,189,248,.20);
+}
+#adminProducts .panel{border-left-color:#22d3ee}
+@media(max-width:700px){
+  body{background-attachment:scroll}
+  body:before{background-size:30px 30px;opacity:.11}
+}
+
 </style>
 </head>
 <body>

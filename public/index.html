@@ -586,6 +586,57 @@ body.compare-open{overflow:hidden}
   .why-card,.promo-cta,.feedback-cta,.floating-whatsapp{transition:none}
 }
 
+
+/* ===== CUSTOMER TOOLS: WISHLIST, FILTERS, BUILDER & REPAIR ===== */
+.filter-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:14px 0 18px}
+.filter-row label,.builder-fields label{display:grid;gap:6px;color:#cbd5e1;font-size:12px;font-weight:700}
+.filter-row input,.builder-fields input,.builder-fields select,.builder-fields textarea{
+  min-width:0;width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(163,230,53,.22);
+  background:#151515;color:#fff;font:inherit
+}
+.filter-row label{min-width:140px}
+.filter-reset,.mini-heading button,.mini-product button{
+  border:1px solid rgba(163,230,53,.35);background:#1b1b1b;color:#d9f99d;padding:10px 13px;border-radius:9px
+}
+.mini-section{margin:26px 0;padding:18px;border:1px solid rgba(163,230,53,.16);border-radius:16px;background:rgba(20,20,20,.68)}
+.mini-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mini-heading h2{font-size:19px;margin:0 0 12px}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.mini-product{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#171717;border:1px solid #303030}
+.mini-product img,.mini-placeholder{width:58px;height:58px;object-fit:contain;border-radius:8px;background:#242424}
+.mini-placeholder{display:grid;place-items:center;font-size:25px}
+.mini-product div:nth-child(2){min-width:0;display:grid;gap:2px}
+.mini-product b{font-size:12px;overflow-wrap:anywhere}
+.mini-product span{font-size:12px;color:#bef264;font-weight:800}
+.mini-product small{font-size:10px;color:#a3a3a3}
+.mini-product button{font-size:10px;padding:8px}
+.wishlist-btn,.product-enquiry-btn{width:100%;margin-top:8px;padding:10px;border:1px solid rgba(163,230,53,.3);border-radius:9px;background:#1b1b1b;color:#e5e7eb;font-weight:800}
+.wishlist-btn.saved{color:#fda4af;border-color:#fb7185}
+.product-enquiry-btn{color:#bef264}
+.product-title-click{cursor:pointer}
+.extra-tools{margin:42px 0}
+.extra-heading{text-align:center;margin-bottom:20px}
+.extra-heading h2{margin:6px 0;font-size:clamp(23px,3vw,32px)}
+.extra-heading p{color:#a3a3a3}
+.tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.tool-card{padding:20px;border:1px solid rgba(163,230,53,.2);border-radius:16px;background:linear-gradient(145deg,#191919,#0e0e0e);box-shadow:0 14px 35px rgba(0,0,0,.2)}
+.tool-icon{font-size:30px}
+.tool-card h3{margin:8px 0;font-size:19px}
+.tool-card p,.tool-card small{color:#a3a3a3;font-size:13px}
+.builder-fields{display:grid;gap:11px;margin:16px 0}
+.builder-fields label{font-size:11px}
+.builder-fields textarea{resize:vertical}
+.tool-card .btn{width:100%}
+@media(max-width:900px){.tools-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){
+  .tools-grid{grid-template-columns:1fr}
+  .filter-row{display:grid;grid-template-columns:1fr 1fr}
+  .filter-row label{min-width:0}
+  .filter-reset{grid-column:1/-1}
+  .mini-section{padding:13px}
+  .mini-grid{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -600,6 +651,8 @@ body.compare-open{overflow:hidden}
 </a>
 <nav>
     <button onclick="showCart()">🛒 Cart (<span id="count">0</span>)</button>
+    <button onclick="document.getElementById('repairBooking').scrollIntoView({behavior:'smooth'})">🛠️ Repair</button>
+    <button onclick="showWishlist()">❤️ Wishlist (<span id="wishCount">0</span>)</button>
     <button onclick="adminLogin()">Admin</button>
   </nav>
 </header>
@@ -631,8 +684,21 @@ body.compare-open{overflow:hidden}
         <option value="high">Price: High to Low</option>
       </select>
     </div>
+    <div class="filter-row">
+      <label>Min Price (Rs.) <input id="minPrice" type="number" min="0" placeholder="0" oninput="renderProducts()"></label>
+      <label>Max Price (Rs.) <input id="maxPrice" type="number" min="0" placeholder="No limit" oninput="renderProducts()"></label>
+      <button type="button" class="filter-reset" onclick="resetFilters()">RESET FILTERS</button>
+    </div>
     <div class="categories" id="categories"></div>
+    <section class="mini-section" id="wishlistSection">
+      <div class="mini-heading"><h2>❤️ Your Wishlist</h2><button type="button" onclick="showWishlist()">VIEW SAVED ITEMS</button></div>
+      <div class="mini-grid" id="wishlistProducts"><p class="muted">Save products using the ♡ button.</p></div>
+    </section>
     <div class="grid" id="products"></div>
+    <section class="mini-section" id="recentSection">
+      <div class="mini-heading"><h2>Recently Viewed</h2></div>
+      <div class="mini-grid" id="recentProducts"><p class="muted">Products you open will appear here.</p></div>
+    </section>
 
     <!-- Product comparison tray is shown only after a customer selects products. -->
     <div id="compareTray" class="compare-tray hidden" aria-live="polite">
@@ -680,6 +746,50 @@ body.compare-open{overflow:hidden}
           <span class="why-icon">🚚</span>
           <h3>Delivery Support</h3>
           <p>Contact us to confirm delivery options, delivery areas and charges.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="extra-tools">
+      <div class="extra-heading">
+        <span class="section-kicker">MORE FROM ZOUL TECH HUB</span>
+        <h2>Build, Repair & Get Support</h2>
+        <p>Plan your gaming PC, request a repair, or ask our team about an existing order.</p>
+      </div>
+      <div class="tools-grid">
+        <article class="tool-card" id="pcBuilder">
+          <div class="tool-icon">🎮</div><h3>Gaming PC Builder</h3>
+          <p>Select the parts you are interested in. We will check compatibility, availability and the final price with you.</p>
+          <div class="builder-fields">
+            <label>Processor <select id="buildCPU"><option value="">Choose processor</option></select></label>
+            <label>Motherboard <select id="buildBoard"><option value="">Choose motherboard</option></select></label>
+            <label>Graphics Card <select id="buildGPU"><option value="">Choose graphics card</option></select></label>
+            <label>RAM <select id="buildRAM"><option value="">Choose RAM</option></select></label>
+            <label>Storage <select id="buildStorage"><option value="">Choose storage</option></select></label>
+            <label>Other requirements <input id="buildNotes" placeholder="e.g. casing, PSU, budget"></label>
+          </div>
+          <button class="btn" type="button" onclick="sendBuildEnquiry()">SEND BUILD ENQUIRY ↗</button>
+        </article>
+        <article class="tool-card" id="repairBooking">
+          <div class="tool-icon">🛠️</div><h3>Computer Repair Request</h3>
+          <p>Tell us about the device and issue. Our team will contact you to discuss diagnosis, service options and charges.</p>
+          <div class="builder-fields">
+            <label>Your Name <input id="repairName" autocomplete="name" placeholder="Enter your name"></label>
+            <label>Phone Number <input id="repairPhone" type="tel" autocomplete="tel" placeholder="07X XXX XXXX"></label>
+            <label>Device <select id="repairDevice"><option>Desktop PC</option><option>Laptop</option><option>Printer</option><option>Other</option></select></label>
+            <label>Issue <textarea id="repairIssue" rows="3" placeholder="Describe the problem..."></textarea></label>
+          </div>
+          <button class="btn" type="button" onclick="sendRepairRequest()">REQUEST REPAIR ↗</button>
+        </article>
+        <article class="tool-card" id="orderHelp">
+          <div class="tool-icon">📦</div><h3>Order Status Help</h3>
+          <p>Need an update on an order? Send your order number and our team will check it manually.</p>
+          <div class="builder-fields">
+            <label>Order Number <input id="trackOrder" placeholder="Enter your order number"></label>
+            <label>Phone Number <input id="trackPhone" type="tel" placeholder="Phone used for the order"></label>
+          </div>
+          <button class="btn" type="button" onclick="requestOrderUpdate()">ASK ABOUT MY ORDER ↗</button>
+          <small>Online order tracking is not connected yet; this sends an enquiry to our team.</small>
         </article>
       </div>
     </section>
@@ -835,7 +945,105 @@ async function loadProducts() {
   }
 }
 
+
+let wishlist = JSON.parse(localStorage.getItem("zoulWishlist") || "[]").map(Number);
+let recentViewed = JSON.parse(localStorage.getItem("zoulRecentViewed") || "[]").map(Number);
+
+function productName(p){ return p?.name ?? p?.product_name ?? p?.title ?? "Product"; }
+function productPrice(p){ return Number(p?.price ?? p?.selling_price ?? 0); }
+function productStock(p){ return Number(p?.stock ?? p?.stock_quantity ?? 0); }
+function isWishlisted(id){ return wishlist.includes(Number(id)); }
+
+function updateWishlistCount(){
+  const el=document.getElementById("wishCount");
+  if(el) el.textContent=wishlist.length;
+}
+function toggleWishlist(id){
+  id=Number(id);
+  wishlist=isWishlisted(id)?wishlist.filter(x=>x!==id):[...wishlist,id];
+  localStorage.setItem("zoulWishlist",JSON.stringify(wishlist));
+  renderProducts(); renderWishlist(); updateWishlistCount();
+}
+function renderMiniCards(ids,targetId,emptyText){
+  const target=document.getElementById(targetId); if(!target)return;
+  const items=ids.map(id=>products.find(p=>Number(p.id)===Number(id))).filter(Boolean);
+  target.innerHTML=items.length?items.map(p=>`
+    <article class="mini-product">
+      ${p.image?`<img src="${esc(p.image)}" alt="${esc(productName(p))}" onerror="this.style.display='none'">`:"<div class='mini-placeholder'>🖥️</div>"}
+      <div><b>${esc(productName(p))}</b><span>${money(productPrice(p))}</span>
+      <small>${productStock(p)>0?"In Stock":"Availability: Contact us"}</small></div>
+      <button type="button" onclick="addCart(${Number(p.id)})" ${productStock(p)<=0?"disabled":""}>ADD</button>
+    </article>`).join(""):`<p class="muted">${emptyText}</p>`;
+}
+function renderWishlist(){renderMiniCards(wishlist,"wishlistProducts","Your wishlist is empty. Tap ♡ on a product to save it.");}
+function renderRecent(){renderMiniCards(recentViewed,"recentProducts","Products you view will appear here.");}
+function recordRecent(id){
+  id=Number(id);
+  recentViewed=[id,...recentViewed.filter(x=>x!==id)].slice(0,6);
+  localStorage.setItem("zoulRecentViewed",JSON.stringify(recentViewed));
+  renderRecent();
+}
+function showWishlist(){
+  document.getElementById("wishlistSection")?.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function resetFilters(){
+  const min=document.getElementById("minPrice"),max=document.getElementById("maxPrice");
+  if(min)min.value="";if(max)max.value="";
+  document.getElementById("sort").value="";
+  renderProducts();
+}
+function populateBuilderOptions(){
+  const groups=[
+    ["buildCPU",["processor","cpu"]],
+    ["buildBoard",["mother","board"]],
+    ["buildGPU",["vga","gpu","graphics"]],
+    ["buildRAM",["ram","memory"]],
+    ["buildStorage",["ssd","hdd","storage"]]
+  ];
+  groups.forEach(([id,terms])=>{
+    const select=document.getElementById(id);if(!select)return;
+    const previous=select.value;
+    const matches=products.filter(p=>{
+      const c=String(p.cat??p.category??p.category_name??"").toLowerCase();
+      const n=productName(p).toLowerCase();
+      return terms.some(t=>c.includes(t)||n.includes(t));
+    });
+    select.innerHTML=`<option value="">Choose ${id.replace("build","").toLowerCase()}</option>`+
+      matches.map(p=>`<option value="${esc(productName(p))}">${esc(productName(p))} — ${money(productPrice(p))}</option>`).join("");
+    if(matches.some(p=>productName(p)===previous))select.value=previous;
+  });
+}
+function openWhatsApp(message){
+  const url="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(message);
+  window.open(url,"_blank","noopener");
+}
+function sendBuildEnquiry(){
+  const fields=[["Processor","buildCPU"],["Motherboard","buildBoard"],["Graphics Card","buildGPU"],["RAM","buildRAM"],["Storage","buildStorage"]];
+  const chosen=fields.map(([label,id])=>`${label}: ${document.getElementById(id).value||"Not selected"}`);
+  const notes=document.getElementById("buildNotes").value.trim();
+  openWhatsApp("Hi ZOUL TECH HUB! I would like help planning a Gaming PC build.\n"+chosen.join("\n")+"\nOther requirements: "+(notes||"Please advise")+"\nPlease confirm compatibility, availability and final price.");
+}
+function sendRepairRequest(){
+  const name=document.getElementById("repairName").value.trim();
+  const phone=document.getElementById("repairPhone").value.trim();
+  const device=document.getElementById("repairDevice").value;
+  const issue=document.getElementById("repairIssue").value.trim();
+  if(!name||!phone||!issue){alert("Please enter your name, phone number and describe the issue.");return;}
+  openWhatsApp(`Hi ZOUL TECH HUB, I would like to request a repair.\nName: ${name}\nPhone: ${phone}\nDevice: ${device}\nIssue: ${issue}\nPlease contact me with the next steps.`);
+}
+function requestOrderUpdate(){
+  const order=document.getElementById("trackOrder").value.trim();
+  const phone=document.getElementById("trackPhone").value.trim();
+  if(!order||!phone){alert("Please enter your order number and phone number.");return;}
+  openWhatsApp(`Hi ZOUL TECH HUB, please help me check my order status.\nOrder Number: ${order}\nPhone: ${phone}`);
+}
+function sendProductEnquiry(id){
+  const p=products.find(x=>Number(x.id)===Number(id));if(!p)return;
+  openWhatsApp(`Hi ZOUL TECH HUB, I am interested in ${productName(p)}. Please confirm the latest price and availability.`);
+}
+
 function showStore() {
+  updateWishlistCount();
   document.getElementById("store").classList.remove("hidden");
   document.getElementById("cartPage").classList.add("hidden");
   document.getElementById("cartPage").setAttribute("aria-hidden", "true");
@@ -1095,8 +1303,13 @@ function renderProducts() {
 
     // Every word typed must match somewhere in the product's searchable details.
     const matchesSearch = !q || q.split(/\s+/).every(term => searchable.includes(term));
+    const price = Number(p.price ?? p.selling_price ?? 0);
+    const min = Number(document.getElementById("minPrice")?.value || 0);
+    const maxRaw = document.getElementById("maxPrice")?.value;
+    const max = maxRaw === "" || maxRaw == null ? Infinity : Number(maxRaw);
+    const matchesPrice = price >= min && price <= max;
 
-    return matchesCategory && matchesSearch;
+    return matchesCategory && matchesSearch && matchesPrice;
   });
 
   if (sort === "low") list.sort((a,b) => Number(a.price)-Number(b.price));
@@ -1127,19 +1340,24 @@ function renderProducts() {
       return `
       <article class="card">
         ${renderProductBadges(p)}
-        ${p.image ? `<img src="${esc(p.image)}" alt="${esc(name)}" onerror="this.style.display='none'">` : ""}
+        ${p.image ? `<img src="${esc(p.image)}" alt="${esc(name)}" onclick="recordRecent(${productId})" onerror="this.style.display='none'">` : ""}
         <div class="card-body">
           <div class="muted">${esc(cat)}</div>
-          <h3>${esc(name)}</h3>
+          <h3 onclick="recordRecent(${productId})" class="product-title-click">${esc(name)}</h3>
           ${priceHtml}
           <p class="muted">${stock > 0 ? "In Stock: " + stock : "Out of Stock"}</p>
           ${p.description ? `<p class="product-description">${esc(p.description)}</p>` : ""}
           <button class="btn" onclick="addCart(${productId})"
             ${stock <= 0 ? "disabled" : ""}>ADD TO CART</button>
+          <button class="wishlist-btn ${isWishlisted(productId) ? "saved" : ""}" type="button"
+            aria-pressed="${isWishlisted(productId)}" onclick="toggleWishlist(${productId})">
+            ${isWishlisted(productId) ? "♥ SAVED" : "♡ SAVE TO WISHLIST"}
+          </button>
           <button class="compare-select-btn ${selected ? "selected" : ""}" type="button"
             aria-pressed="${selected}" onclick="toggleCompare(${productId})">
             ${selected ? "✓ ADDED TO COMPARE" : "⇄ COMPARE"}
           </button>
+          <button class="product-enquiry-btn" type="button" onclick="sendProductEnquiry(${productId})">ASK ABOUT THIS PRODUCT ↗</button>
         </div>
       </article>`;
     }).join("")
@@ -1148,6 +1366,10 @@ function renderProducts() {
   document.getElementById("products").innerHTML = feedback + resultsMarkup;
   updateCount();
   renderCompareTray();
+  renderWishlist();
+  renderRecent();
+  updateWishlistCount();
+  populateBuilderOptions();
 }
 
 function setCategory(c) {

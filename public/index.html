@@ -52,6 +52,11 @@ input::placeholder,textarea::placeholder{color:#818181}
 .categories button{background:#1b1b1b;color:#c9c9c9;border:1px solid #393939;padding:9px 15px;border-radius:30px;box-shadow:none;font-size:13px}
 .categories button:hover{border-color:var(--green);color:#fff}
 .categories button.active{background:var(--green);border-color:var(--green);color:#111;box-shadow:0 6px 18px rgba(163,240,68,.16)}
+.subcategories{display:flex;gap:8px;flex-wrap:wrap;margin:-10px 0 22px;padding:12px;border:1px solid rgba(163,230,53,.16);border-radius:12px;background:rgba(20,20,20,.55)}
+.subcategories button{background:#202020;color:#d4d4d4;border:1px solid #393939;padding:8px 13px;border-radius:22px;box-shadow:none;font-size:12px}
+.subcategories button.active,.subcategories button:hover{background:#d9f99d;color:#111;border-color:#d9f99d}
+.category-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px;color:#d9f99d;font-size:14px;font-weight:800}
+.category-heading small{color:#a3a3a3;font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
 .card{position:relative;overflow:hidden;background:linear-gradient(160deg,#202020,#111);border:1px solid rgba(255,255,255,.10);border-radius:13px;box-shadow:0 10px 30px rgba(0,0,0,.28);transition:transform .22s,border-color .22s,box-shadow .22s}
 .card:hover{transform:translateY(-5px);border-color:rgba(163,240,68,.45);box-shadow:var(--shadow),0 0 22px rgba(163,240,68,.06)}
@@ -715,6 +720,8 @@ body.compare-open{overflow:hidden}
       <button type="button" class="filter-reset" onclick="resetFilters()">RESET FILTERS</button>
     </div>
     <div class="categories" id="categories"></div>
+    <div class="subcategories" id="subcategories" hidden></div>
+    <div class="category-heading" id="categoryHeading" hidden></div>
     <section class="mini-section" id="wishlistSection">
       <div class="mini-heading"><h2>❤️ Your Wishlist</h2><button type="button" onclick="showWishlist()">VIEW SAVED ITEMS</button></div>
       <div class="mini-grid" id="wishlistProducts"><p class="muted">Save products using the ♡ button.</p></div>
@@ -1018,6 +1025,7 @@ const WA_NUMBER = "94787256886";
 let products = [];
 let cart = JSON.parse(localStorage.getItem("zoulCart") || "[]");
 let category = "All";
+let subCategory = "All";
 let isAdmin = false;
 let adminPin = "";
 let compareSelected = [];
@@ -1262,7 +1270,7 @@ function handleProductSearch() {
   const clearButton = document.getElementById("clearSearch");
 
   // Search across every category, even if a category chip was selected before.
-  if (searchInput.value.trim()) category = "All";
+  if (searchInput.value.trim()) { category = "All"; subCategory = "All"; }
 
   clearButton.classList.toggle("visible", Boolean(searchInput.value));
   renderProducts();
@@ -1272,6 +1280,7 @@ function clearProductSearch() {
   document.getElementById("search").value = "";
   document.getElementById("clearSearch").classList.remove("visible");
   category = "All";
+  subCategory = "All";
   renderProducts();
 }
 
@@ -1407,6 +1416,56 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeCompare();
 });
 
+const STORE_CATEGORIES = [
+  {name:"Gaming PCs & Desktop Computers", icon:"🖥️", subs:["Gaming PCs","Office / Home PCs","Complete PC Sets"]},
+  {name:"Processors (CPU)", icon:"⚡", subs:["Intel Core i3","Intel Core i5","Intel Core i7 / i9","AMD Ryzen 3","AMD Ryzen 5","AMD Ryzen 7 / 9"]},
+  {name:"Motherboards", icon:"🧩", subs:["Intel Motherboards","AMD Motherboards","Other Motherboards"]},
+  {name:"Graphics Cards (GPU)", icon:"🎮", subs:["NVIDIA GTX","NVIDIA RTX","AMD Radeon"]},
+  {name:"RAM Memory", icon:"💾", subs:["DDR3 RAM","DDR4 RAM","DDR5 RAM"]},
+  {name:"Storage Devices", icon:"📀", subs:["HDD","SATA SSD","NVMe SSD"]},
+  {name:"Power Supplies (PSU)", icon:"🔌", subs:["Antec","Corsair","Cooler Master","Other PSU"]},
+  {name:"Gaming Accessories", icon:"🎧", subs:["Keyboards","Gaming Mice","Headsets","Speakers","Controllers"]},
+  {name:"PC Cases & Cooling", icon:"🌀", subs:["Gaming Cases","RGB Fans","CPU Coolers"]},
+  {name:"Monitors & Displays", icon:"🖥️", subs:["Gaming Monitors","Office Monitors"]},
+  {name:"Printers & Office", icon:"🖨️", subs:["Printers","Printer Ink & Toner","Office Accessories"]},
+  {name:"Other Accessories", icon:"🔧", subs:["Cables & Adapters","Webcams","USB Hubs","Other"]}
+];
+function productCategoryText(p){
+  return String(p.cat ?? p.category ?? p.category_name ?? p.main_category ?? "");
+}
+function classifyProduct(p){
+  const rawCat=productCategoryText(p).toLowerCase();
+  const name=String(p.name ?? p.product_name ?? p.title ?? "").toLowerCase();
+  const text=[rawCat,name,String(p.description ?? "").toLowerCase(),String(p.brand ?? "").toLowerCase()].join(" ");
+  const explicitMain=String(p.main_category ?? "").toLowerCase();
+  const explicitSub=String(p.subcategory ?? p.sub_category ?? "");
+  let main="Other Accessories", sub=explicitSub || "Other";
+  const has=(...terms)=>terms.some(t=>text.includes(t));
+  if(has("gaming pc","desktop computer","complete pc","computer set","gaming desktop") || /\b(pc|computer)\b/.test(rawCat) && !has("processor","motherboard")) main="Gaming PCs & Desktop Computers";
+  else if(has("processor","cpu","core i3","core i5","core i7","core i9","ryzen 3","ryzen 5","ryzen 7","ryzen 9")){
+    main="Processors (CPU)";
+    if(has("ryzen 3")) sub="AMD Ryzen 3"; else if(has("ryzen 5")) sub="AMD Ryzen 5"; else if(has("ryzen 7","ryzen 9")) sub="AMD Ryzen 7 / 9"; else if(has("i3","core i3")) sub="Intel Core i3"; else if(has("i5","core i5")) sub="Intel Core i5"; else if(has("i7","i9","core i7","core i9")) sub="Intel Core i7 / i9"; else sub="Other Processors";
+  } else if(has("motherboard","mainboard","b560","h81","b450","b550","a320")) {main="Motherboards";sub=has("amd","ryzen","am4","am5","a320","b450","b550")?"AMD Motherboards":"Intel Motherboards";}
+  else if(has("graphics card","gpu","gtx","rtx","radeon","vga")){main="Graphics Cards (GPU)";sub=has("rtx")?"NVIDIA RTX":has("gtx")?"NVIDIA GTX":"AMD Radeon";}
+  else if(has("ram","memory","ddr3","ddr4","ddr5")){main="RAM Memory";sub=has("ddr5")?"DDR5 RAM":has("ddr3")?"DDR3 RAM":"DDR4 RAM";}
+  else if(has("nvme","ssd","hdd","hard disk","hard drive")){main="Storage Devices";sub=has("nvme")?"NVMe SSD":has("ssd")?"SATA SSD":"HDD";}
+  else if(has("power supply","psu","antec","corsair","super flower")){main="Power Supplies (PSU)";sub=has("antec")?"Antec":has("corsair")?"Corsair":has("cooler master")?"Cooler Master":"Other PSU";}
+  else if(has("keyboard","mouse","headset","headphone","speaker","controller")){main="Gaming Accessories";sub=has("keyboard")?"Keyboards":has("mouse")?"Gaming Mice":has("headset","headphone")?"Headsets":has("speaker")?"Speakers":"Controllers";}
+  else if(has("casing","pc case","computer case","rgb fan","cooling fan","cpu cooler")){main="PC Cases & Cooling";sub=has("fan")?"RGB Fans":has("cooler")?"CPU Coolers":"Gaming Cases";}
+  else if(has("monitor","display")){main="Monitors & Displays";sub=has("gaming")?"Gaming Monitors":"Office Monitors";}
+  else if(has("printer","toner","ink cartridge")){main="Printers & Office";sub=has("toner","ink")?"Printer Ink & Toner":"Printers";}
+  else if(has("webcam")){main="Other Accessories";sub="Webcams";}
+  else if(has("usb hub")){main="Other Accessories";sub="USB Hubs";}
+  else if(has("cable","adapter")){main="Other Accessories";sub="Cables & Adapters";}
+  // Prefer a recognised category already stored by the catalogue API.
+  const known=STORE_CATEGORIES.find(c=>c.name.toLowerCase()===rawCat || c.name.toLowerCase()===explicitMain);
+  if(known){main=known.name;if(explicitSub)sub=explicitSub;}
+  else if(explicitMain){const byName=STORE_CATEGORIES.find(c=>c.name.toLowerCase()===explicitMain);if(byName)main=byName.name;}
+  return {main,sub};
+}
+function setCategory(c){category=c;subCategory="All";renderProducts();}
+function setSubCategory(c){subCategory=c;renderProducts();}
+
 function renderProducts() {
   const searchInput = document.getElementById("search");
   const q = normalizeSearchText(searchInput.value);
@@ -1415,9 +1474,12 @@ function renderProducts() {
   let list = products.filter(p => {
     const productName = p.name ?? p.product_name ?? p.title ?? "";
     const productCategory = p.cat ?? p.category ?? p.category_name ?? "";
+    const classified = classifyProduct(p);
     const searchable = normalizeSearchText([
       productName,
       productCategory,
+      classified.main,
+      classified.sub,
       p.description,
       p.brand,
       p.model,
@@ -1426,7 +1488,8 @@ function renderProducts() {
 
     const matchesCategory = q
       ? true
-      : (category === "All" || String(productCategory) === category);
+      : (category === "All" || classified.main === category) &&
+        (subCategory === "All" || classified.sub === subCategory);
 
     // Every word typed must match somewhere in the product's searchable details.
     const matchesSearch = !q || q.split(/\s+/).every(term => searchable.includes(term));
@@ -1442,11 +1505,23 @@ function renderProducts() {
   if (sort === "low") list.sort((a,b) => Number(a.price)-Number(b.price));
   if (sort === "high") list.sort((a,b) => Number(b.price)-Number(a.price));
 
-  const cats = ["All", ...new Set(products.map(p => String(p.cat ?? p.category ?? p.category_name ?? "Other")))];
-  document.getElementById("categories").innerHTML = cats.map(c =>
-    `<button class="${c === category ? "active" : ""}"
-      onclick="setCategory('${esc(c)}')">${esc(c)}</button>`
-  ).join("");
+  const categoryCounts = new Map(STORE_CATEGORIES.map(c => [c.name, 0]));
+  products.forEach(p => { const c=classifyProduct(p).main; categoryCounts.set(c,(categoryCounts.get(c)||0)+1); });
+  document.getElementById("categories").innerHTML = [
+    `<button class="${category === "All" ? "active" : ""}" onclick="setCategory('All')">✨ All Products (${products.length})</button>`,
+    ...STORE_CATEGORIES.map(c => `<button class="${c.name === category ? "active" : ""}" onclick="setCategory('${esc(c.name)}')">${c.icon} ${esc(c.name)} (${categoryCounts.get(c.name)||0})</button>`)
+  ].join("");
+  const selectedCategory=STORE_CATEGORIES.find(c=>c.name===category);
+  const subWrap=document.getElementById("subcategories");
+  const heading=document.getElementById("categoryHeading");
+  if(selectedCategory){
+    const availableSubs=[...new Set(products.filter(p=>classifyProduct(p).main===category).map(p=>classifyProduct(p).sub).filter(Boolean))];
+    const subOptions=selectedCategory.subs.filter(x=>availableSubs.includes(x));
+    if(availableSubs.some(x=>!subOptions.includes(x))) subOptions.push(...availableSubs.filter(x=>!subOptions.includes(x)));
+    subWrap.hidden=false;
+    subWrap.innerHTML=[`<button class="${subCategory === "All" ? "active" : ""}" onclick="setSubCategory('All')">All ${esc(selectedCategory.name)}</button>`,...subOptions.map(x=>`<button class="${subCategory===x?"active":""}" onclick="setSubCategory('${esc(x)}')">${esc(x)}</button>`)].join("");
+    heading.hidden=false;heading.innerHTML=`${selectedCategory.icon} ${esc(selectedCategory.name)} <small>— Browse products by type</small>`;
+  }else{subWrap.hidden=true;subWrap.innerHTML="";heading.hidden=true;}
 
   const feedback = q
     ? `<p class="search-feedback" aria-live="polite">Found ${list.length} product${list.length === 1 ? "" : "s"} for “${esc(searchInput.value.trim())}”</p>`
@@ -1458,6 +1533,7 @@ function renderProducts() {
       const stock = Number(p.stock ?? p.stock_quantity ?? 0);
       const name = p.name ?? p.product_name ?? p.title ?? "Product";
       const cat = p.cat ?? p.category ?? p.category_name ?? "Other";
+      const classified = classifyProduct(p);
       const selected = compareSelected.includes(productId);
       const currentPrice = Number(p.price ?? p.selling_price ?? 0);
       const oldPrice = Number(productField(p, ["old_price","oldPrice","original_price","compare_at_price"]) || 0);
@@ -1469,7 +1545,7 @@ function renderProducts() {
         ${renderProductBadges(p)}
         ${p.image ? `<img src="${esc(p.image)}" alt="${esc(name)}" onclick="recordRecent(${productId})" onerror="this.style.display='none'">` : ""}
         <div class="card-body">
-          <div class="muted">${esc(cat)}</div>
+          <div class="muted">${esc(classified.main)} · ${esc(classified.sub)}</div>
           <h3 onclick="recordRecent(${productId})" class="product-title-click">${esc(name)}</h3>
           ${priceHtml}
           <p class="muted">${stock > 0 ? "In Stock: " + stock : "Out of Stock"}</p>

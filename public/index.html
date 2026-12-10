@@ -667,6 +667,81 @@ body.compare-open{overflow:hidden}
 .wa-note b{color:#d9f99d}
 @media(max-width:720px){.wa-admin-grid{grid-template-columns:1fr}.wa-admin-head h3{font-size:19px}}
 
+
+
+/* ===== CUSTOMER GUIDE + FAQ (ADDED WITHOUT CHANGING EXISTING STORE LOGIC) ===== */
+.customer-guide{
+  margin:34px 0;
+  padding:30px clamp(16px,4vw,34px);
+  border:1px solid rgba(163,230,53,.18);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(23,30,24,.96),rgba(13,16,18,.98));
+  box-shadow:0 18px 45px rgba(0,0,0,.22);
+}
+.customer-guide .guide-kicker{
+  color:#a3e635;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+.customer-guide h2{margin:7px 0 8px;font-size:clamp(22px,3vw,30px)}
+.customer-guide .guide-intro{color:#aeb8c7;margin:0 0 22px;max-width:720px}
+.guide-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.guide-step{
+  padding:19px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:13px;
+  background:rgba(255,255,255,.035);
+  min-height:150px;
+}
+.guide-step-number{
+  display:inline-grid;place-items:center;width:34px;height:34px;
+  border-radius:50%;background:#a3e635;color:#101010;font-weight:950;
+  margin-bottom:12px;
+}
+.guide-step h3{font-size:16px;margin:0 0 7px}
+.guide-step p{font-size:13px;color:#aeb8c7;margin:0}
+.guide-help{
+  margin-top:18px;display:flex;align-items:center;justify-content:space-between;
+  gap:14px;flex-wrap:wrap;padding:15px 17px;border-radius:12px;
+  background:rgba(163,230,53,.07);border:1px solid rgba(163,230,53,.16);
+}
+.guide-help p{margin:0;color:#d5dfcf;font-size:13px}
+.guide-help a{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:10px 15px;border-radius:8px;background:#a3e635;color:#101010;
+  font-size:12px;font-weight:900;text-decoration:none;letter-spacing:.4px;
+}
+.customer-faq{margin:34px 0;padding:clamp(20px,4vw,34px);border-radius:18px;
+  border:1px solid rgba(255,255,255,.09);background:#101010}
+.customer-faq .faq-kicker{font-size:11px;letter-spacing:2px;color:#a3e635;font-weight:900}
+.customer-faq h2{margin:7px 0 8px;font-size:clamp(22px,3vw,30px)}
+.customer-faq .faq-intro{margin:0 0 20px;color:#aeb8c7}
+.faq-list{display:grid;gap:10px}
+.faq-list details{
+  border:1px solid rgba(255,255,255,.09);border-radius:11px;
+  background:#171717;overflow:hidden;
+}
+.faq-list summary{
+  cursor:pointer;list-style:none;padding:15px 48px 15px 16px;
+  position:relative;font-weight:800;color:#f4f7ff;font-size:14px;
+}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary:after{
+  content:"+";position:absolute;right:17px;top:50%;transform:translateY(-50%);
+  color:#a3e635;font-size:22px;font-weight:500;
+}
+.faq-list details[open] summary:after{content:"−"}
+.faq-answer{padding:0 16px 16px;color:#b8c1ce;font-size:13px;line-height:1.7}
+.faq-answer a{color:#a3e635;font-weight:800}
+@media(max-width:720px){
+  .guide-steps{grid-template-columns:1fr}
+  .guide-step{min-height:0}
+  .guide-help{align-items:stretch}
+  .guide-help a{width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -743,6 +818,66 @@ body.compare-open{overflow:hidden}
         <button type="button" class="compare-clear-btn" onclick="clearCompare()">Clear</button>
       </div>
     </div>
+
+
+    <section class="customer-guide" id="howToOrder" aria-labelledby="howToOrderTitle">
+      <span class="guide-kicker">SIMPLE & EASY SHOPPING</span>
+      <h2 id="howToOrderTitle">How to Order from ZOUL TECH HUB</h2>
+      <p class="guide-intro">ඔබට අවශ්‍ය computer item එක තෝරාගෙන පහසුවෙන් order request එකක් එවන්න. අපේ team එක stock සහ delivery details confirm කරයි.</p>
+      <div class="guide-steps">
+        <article class="guide-step">
+          <span class="guide-step-number">1</span>
+          <h3>Browse Products</h3>
+          <p>Categories හෝ Search භාවිතා කරලා ඔබට අවශ්‍ය product එක සොයාගන්න.</p>
+        </article>
+        <article class="guide-step">
+          <span class="guide-step-number">2</span>
+          <h3>Add to Cart</h3>
+          <p>Product එකේ details සහ price බලලා අවශ්‍ය quantity එක cart එකට add කරන්න.</p>
+        </article>
+        <article class="guide-step">
+          <span class="guide-step-number">3</span>
+          <h3>Place Your Order</h3>
+          <p>ඔබගේ contact සහ delivery details ලබාදී order request එක submit කරන්න. අපි order එක confirm කරන්නම්.</p>
+        </article>
+      </div>
+      <div class="guide-help">
+        <p><strong>Need help choosing the right item?</strong><br>අපෙන් WhatsApp හරහා විස්තර අහන්න.</p>
+        <a href="https://wa.me/94787256886?text=Hi%20ZOUL%20TECH%20HUB%2C%20I%20need%20help%20choosing%20a%20computer%20product." target="_blank" rel="noopener">CHAT WITH OUR TEAM ↗</a>
+      </div>
+    </section>
+
+    <section class="customer-faq" id="customerFAQ" aria-labelledby="customerFAQTitle">
+      <span class="faq-kicker">CUSTOMER SUPPORT</span>
+      <h2 id="customerFAQTitle">Frequently Asked Questions</h2>
+      <p class="faq-intro">Order එකක් දාන්න කලින් දැනගන්න අවශ්‍ය සාමාන්‍ය තොරතුරු.</p>
+      <div class="faq-list">
+        <details>
+          <summary>How can I check product availability?</summary>
+          <div class="faq-answer">Product එකේ latest stock availability එක order කිරීමට පෙර අපේ team එකෙන් confirm කරගන්න. Website එකේ පෙන්වන stock details වෙනස් විය හැක.</div>
+        </details>
+        <details>
+          <summary>Does every product come with a warranty?</summary>
+          <div class="faq-answer">Warranty එක product එක අනුව වෙනස් වෙනවා. Order එක confirm කිරීමට පෙර අදාළ product එකේ warranty period සහ conditions අපෙන් තහවුරු කරගන්න.</div>
+        </details>
+        <details>
+          <summary>Do you provide islandwide delivery?</summary>
+          <div class="faq-answer">Delivery options සහ charges ඔබගේ location එක සහ product එක අනුව තහවුරු කරනු ලැබේ. Order request එකේදී ඔබගේ full address එක ලබාදෙන්න.</div>
+        </details>
+        <details>
+          <summary>Can I request a computer or laptop repair?</summary>
+          <div class="faq-answer">ඔව්. Website එකේ <a href="#repairBooking">Computer Repair Request</a> section එකෙන් device එක සහ issue එක සඳහන් කර request එකක් එවන්න.</div>
+        </details>
+        <details>
+          <summary>Can you help me choose compatible PC components?</summary>
+          <div class="faq-answer">ඔව්. <a href="#pcBuilder">Gaming PC Builder</a> එකෙන් ඔබ කැමති components තෝරා enquiry එකක් එවන්න. Compatibility සහ availability අපේ team එක සමඟ තහවුරු කරගන්න පුළුවන්.</div>
+        </details>
+        <details>
+          <summary>What if I cannot find the product I need?</summary>
+          <div class="faq-answer">අපේ WhatsApp number එකට product name එක හෝ model එක එවන්න. Availability සහ price ගැන අපෙන් විමසන්න: <a href="https://wa.me/94787256886" target="_blank" rel="noopener">078 725 6886</a>.</div>
+        </details>
+      </div>
+    </section>
 
     <section class="promo-strip" aria-label="Special offers">
       <div class="promo-icon">⚡</div>

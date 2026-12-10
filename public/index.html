@@ -343,6 +343,7 @@ body.cart-open{overflow:hidden}
 .cart-checkout h3{margin:12px 0 10px;font-size:14px}
 .cart-checkout input,.cart-checkout textarea{margin-bottom:9px;padding:11px 12px;font-size:13px}
 .cart-checkout textarea{resize:vertical;min-height:58px}
+.checkout-label{display:block;margin:2px 0 5px;color:#c9d5e7;font-size:11px;font-weight:800;letter-spacing:.25px}.checkout-two-col{display:grid;grid-template-columns:1fr 1fr;gap:9px}.checkout-two-col>div{min-width:0}.cart-checkout select{margin-bottom:9px;padding:11px 12px;font-size:13px}.cart-checkout input::placeholder,.cart-checkout textarea::placeholder{color:#77849a}@media(max-width:420px){.checkout-two-col{grid-template-columns:1fr}}
 .cart-order-btn{width:100%;margin-top:3px}
 .cart-clear-btn{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#b8b8b8;box-shadow:none;font-size:12px}
 .cart-clear-btn:hover{background:#242424;color:#fff;box-shadow:none}
@@ -848,12 +849,33 @@ body.compare-open{overflow:hidden}
           <span>Items (<span id="cartQty">0</span>)</span>
           <strong id="total">Rs. 0</strong>
         </div>
-        <div class="cart-delivery-note">Delivery details can be confirmed with our team when you place your order.</div>
-        <h3>Customer & Delivery Details</h3>
-        <input id="customer" autocomplete="name" placeholder="Your Name">
-        <input id="phone" type="tel" autocomplete="tel" placeholder="Your Phone Number">
-        <textarea id="address" autocomplete="street-address" placeholder="Delivery Address" rows="2"></textarea>
-        <button class="btn cart-order-btn" onclick="checkout()">ORDER VIA WHATSAPP →</button>
+        <div class="cart-delivery-note">Please complete your details carefully so we can process your order smoothly. Our team will confirm stock and delivery charges.</div>
+        <h3>👤 Customer & Delivery Details</h3>
+        <label class="checkout-label" for="customer">Full Name *</label>
+        <input id="customer" autocomplete="name" placeholder="Enter your full name" required>
+        <label class="checkout-label" for="phone">WhatsApp / Phone Number *</label>
+        <input id="phone" type="tel" autocomplete="tel" placeholder="07X XXX XXXX" required>
+        <label class="checkout-label" for="address">Full Delivery Address *</label>
+        <textarea id="address" autocomplete="street-address" placeholder="House number, street, village / town" rows="2" required></textarea>
+        <div class="checkout-two-col">
+          <div><label class="checkout-label" for="city">City / Town (Optional)</label><input id="city" autocomplete="address-level2" placeholder="e.g. Kalutara"></div>
+          <div><label class="checkout-label" for="postalCode">Postal Code (Optional)</label><input id="postalCode" inputmode="numeric" autocomplete="postal-code" placeholder="Optional"></div>
+        </div>
+        <label class="checkout-label" for="deliveryMethod">🚚 Delivery Preference (Optional)</label>
+        <select id="deliveryMethod">
+          <option value="Islandwide delivery">Islandwide delivery</option>
+          <option value="Store pickup (subject to confirmation)">Store pickup (subject to confirmation)</option>
+        </select>
+        <label class="checkout-label" for="paymentMethod">💳 Preferred Payment Method (Optional)</label>
+        <select id="paymentMethod">
+          <option value="Cash on Delivery (subject to availability)">Cash on Delivery (subject to availability)</option>
+          <option value="Bank Transfer (details to be provided)">Bank Transfer (details to be provided)</option>
+          <option value="Cash on Pickup">Cash on Pickup</option>
+          <option value="Please contact me to discuss payment">Please contact me to discuss payment</option>
+        </select>
+        <label class="checkout-label" for="orderNotes">📝 Additional Notes (Optional)</label>
+        <textarea id="orderNotes" placeholder="Delivery instructions or other details" rows="2"></textarea>
+        <button class="btn cart-order-btn" onclick="checkout()">PLACE ORDER VIA WHATSAPP →</button>
         <button class="cart-clear-btn" onclick="clearCart()">Clear Cart</button>
       </div>
     </aside>
@@ -1601,64 +1623,82 @@ async function checkout() {
   const name = document.getElementById("customer").value.trim();
   const phone = document.getElementById("phone").value.trim();
   const address = document.getElementById("address").value.trim();
+  const city = document.getElementById("city").value.trim();
+  const postalCode = document.getElementById("postalCode").value.trim();
+  const deliveryMethod = document.getElementById("deliveryMethod").value;
+  const paymentMethod = document.getElementById("paymentMethod").value;
+  const orderNotes = document.getElementById("orderNotes").value.trim();
 
   if (!name || !phone || !address) {
-    alert("Please fill all customer details");
+    alert("Please enter your name, phone number and full delivery address.");
+    return;
+  }
+  if (!/^[0-9+\s()-]{9,15}$/.test(phone)) {
+    alert("Please enter a valid phone number.");
     return;
   }
 
-  const orderItems = cart.map(item => ({
-    id: item.id,
-    qty: item.qty
-  }));
+  const orderItems = cart.map(item => ({ id: item.id, qty: item.qty }));
 
   try {
     const response = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        name,
-        phone,
-        address,
+        name, phone, address, city, postalCode,
+        deliveryMethod, paymentMethod, orderNotes,
         items: orderItems
       })
     });
 
     const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Order failed");
-    }
+    if (!response.ok) throw new Error(data.error || "Order failed");
 
     let total = 0;
     const lines = [];
-
     for (const item of cart) {
-      const p = products.find(x => x.id === item.id);
-      total += p.price * item.qty;
-      lines.push(`${p.name} x ${item.qty} = ${money(p.price * item.qty)}`);
+      const product = products.find(x => x.id === item.id);
+      if (!product) continue;
+      const lineTotal = Number(product.price) * item.qty;
+      total += lineTotal;
+      lines.push(`🛍️ ${product.name} x ${item.qty} = ${money(lineTotal)}`);
     }
 
+    const orderId = data.orderId ?? data.id ?? "Pending";
+    const fullAddress = [address, city, postalCode].filter(Boolean).join(", ");
     const message = [
-      "NEW ORDER - ZOUL TECH HUB",
-      `Order ID: ${data.orderId}`,
+      "🎮 *ZOUL TECH HUB*",
+      "━━━━━━━━━━━━━━━━━━",
+      "🎉 *NEW ORDER RECEIVED!*",
+      "Thank you for choosing ZOUL TECH HUB! ❤️",
+      "",
+      "📦 *ORDER SUMMARY*",
+      `🆔 Order ID: #${orderId}`,
       "",
       ...lines,
       "",
-      `TOTAL: ${money(total)}`,
-      `Customer: ${name}`,
-      `Phone: ${phone}`,
-      `Address: ${address}`,
+      "━━━━━━━━━━━━━━━━━━",
+      `💰 *TOTAL: ${money(total)}*`,
+      "━━━━━━━━━━━━━━━━━━",
       "",
-      "Please confirm my order."
+      "👤 *CUSTOMER DETAILS*",
+      `Name: ${name}`,
+      `📞 Phone: ${phone}`,
+      `📍 Delivery Address: ${fullAddress}`,
+      ...(deliveryMethod ? [`🚚 Delivery Preference: ${deliveryMethod}`] : []),
+      ...(paymentMethod ? [`💳 Preferred Payment: ${paymentMethod}`] : []),
+      ...(orderNotes ? [`📝 Notes: ${orderNotes}`] : []),
+      "",
+      "⏳ *STATUS: ORDER RECEIVED – PENDING CONFIRMATION*",
+      "Our team will check product availability and confirm your order and delivery charges shortly.",
+      "",
+      "📲 Customer Support: 0787256886",
+      "✨ *ZOUL TECH HUB – Your Trusted Technology Partner*",
+      "Thank you for shopping with us! ❤️"
     ].join("\n");
 
-    const whatsappURL =
-      "https://api.whatsapp.com/send?phone=94787256886&text=" +
-      encodeURIComponent(message);
-
+    const whatsappURL = "https://api.whatsapp.com/send?phone=94787256886&text=" + encodeURIComponent(message);
     window.location.href = whatsappURL;
-
   } catch (error) {
     alert("Order failed: " + error.message);
   }

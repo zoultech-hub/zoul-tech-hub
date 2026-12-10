@@ -360,18 +360,105 @@ body.cart-open{overflow:hidden}
   .cart-line-total{font-size:11px}
 }
 
+
+/* ===== LOGO HOME LINK + IMPROVED PRODUCT SEARCH ===== */
+a.logo{
+  color:inherit;
+  text-decoration:none;
+  cursor:pointer;
+  transition:opacity .2s ease,transform .2s ease;
+}
+a.logo:hover{opacity:.94;transform:translateY(-1px)}
+.brand-copy strong{
+  font-size:clamp(28px,2.8vw,40px);
+  letter-spacing:2px;
+}
+@media(max-width:700px){
+  .brand-copy strong{
+    font-size:clamp(19px,5vw,27px);
+    letter-spacing:1px;
+  }
+}
+.search-box{
+  position:relative;
+  display:flex;
+  align-items:center;
+  flex:1;
+  min-width:220px;
+}
+.search-box input{
+  width:100%;
+  min-width:0;
+  padding:13px 44px 13px 46px;
+  border:1px solid #383838;
+  border-radius:10px;
+  background:#171717;
+}
+.search-box input:focus{
+  border-color:var(--green);
+  box-shadow:0 0 0 3px rgba(163,240,68,.12),0 0 18px rgba(163,240,68,.07);
+}
+.search-icon{
+  position:absolute;
+  left:15px;
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:#a3e635;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  pointer-events:none;
+  z-index:1;
+}
+.search-box .search-clear{
+  position:absolute;
+  right:8px;
+  top:50%;
+  transform:translateY(-50%);
+  width:29px;
+  height:29px;
+  padding:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:50%;
+  background:#303030;
+  color:#eee;
+  box-shadow:none;
+  font-size:21px;
+  line-height:1;
+}
+.search-box .search-clear.visible{display:flex}
+.search-box .search-clear:hover{
+  background:#454545;
+  color:#fff;
+  box-shadow:none;
+  transform:translateY(-50%);
+  filter:none;
+}
+.search-feedback{
+  margin:-5px 0 17px;
+  color:var(--muted);
+  font-size:13px;
+}
+@media(max-width:700px){
+  .search-box{min-width:100%;flex-basis:100%}
+}
+
 </style>
 </head>
 <body>
 
 <header>
- <div class="logo">
+ <a class="logo" href="/" aria-label="ZOUL TECH HUB - Go to homepage" title="Go to Home">
   <img src="assets/Zoul tech Hub.png" alt="ZOUL TECH HUB Logo">
   <div class="brand-copy">
     <strong>ZOUL TECH HUB</strong>
     <span>EMPOWERING YOUR DIGITAL WORLD</span>
   </div>
-</div>
+</a>
 <nav>
     <button onclick="showCart()">🛒 Cart (<span id="count">0</span>)</button>
     <button onclick="adminLogin()">Admin</button>
@@ -389,7 +476,16 @@ body.cart-open{overflow:hidden}
   <section id="store">
     <h2>What's New</h2>
     <div class="toolbar">
-      <input id="search" placeholder="Search products..." oninput="renderProducts()">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="m16 16 5 5"></path>
+        </svg>
+        <input id="search" type="search" placeholder="Search products... (e.g. RAM, SSD, Keyboard)"
+          autocomplete="off" oninput="handleProductSearch()" aria-label="Search products">
+        <button id="clearSearch" class="search-clear" type="button"
+          onclick="clearProductSearch()" aria-label="Clear search" title="Clear search">×</button>
+      </div>
       <select id="sort" onchange="renderProducts()">
         <option value="">Sort Products</option>
         <option value="low">Price: Low to High</option>
@@ -600,26 +696,74 @@ function logout() {
   showStore();
 }
 
+function normalizeSearchText(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function handleProductSearch() {
+  const searchInput = document.getElementById("search");
+  const clearButton = document.getElementById("clearSearch");
+
+  // Search across every category, even if a category chip was selected before.
+  if (searchInput.value.trim()) category = "All";
+
+  clearButton.classList.toggle("visible", Boolean(searchInput.value));
+  renderProducts();
+}
+
+function clearProductSearch() {
+  document.getElementById("search").value = "";
+  document.getElementById("clearSearch").classList.remove("visible");
+  category = "All";
+  renderProducts();
+}
+
 function renderProducts() {
-  const q = document.getElementById("search").value.toLowerCase();
+  const searchInput = document.getElementById("search");
+  const q = normalizeSearchText(searchInput.value);
   const sort = document.getElementById("sort").value;
 
-  let list = products.filter(p =>
-    (category === "All" || p.cat === category) &&
-    (p.name + " " + p.cat).toLowerCase().includes(q)
-  );
+  let list = products.filter(p => {
+    const productName = p.name ?? p.product_name ?? p.title ?? "";
+    const productCategory = p.cat ?? p.category ?? p.category_name ?? "";
+    const searchable = normalizeSearchText([
+      productName,
+      productCategory,
+      p.description,
+      p.brand,
+      p.model,
+      p.sku
+    ].filter(Boolean).join(" "));
 
-  if (sort === "low") list.sort((a,b) => a.price-b.price);
-  if (sort === "high") list.sort((a,b) => b.price-a.price);
+    const matchesCategory = q
+      ? true
+      : (category === "All" || String(productCategory) === category);
 
-  const cats = ["All", ...new Set(products.map(p => p.cat))];
+    // Every word typed must match somewhere in the product's searchable details.
+    const matchesSearch = !q || q.split(/\s+/).every(term => searchable.includes(term));
 
+    return matchesCategory && matchesSearch;
+  });
+
+  if (sort === "low") list.sort((a,b) => Number(a.price)-Number(b.price));
+  if (sort === "high") list.sort((a,b) => Number(b.price)-Number(a.price));
+
+  const cats = ["All", ...new Set(products.map(p => String(p.cat ?? p.category ?? p.category_name ?? "Other")))];
   document.getElementById("categories").innerHTML = cats.map(c =>
     `<button class="${c === category ? "active" : ""}"
       onclick="setCategory('${esc(c)}')">${esc(c)}</button>`
   ).join("");
 
-  document.getElementById("products").innerHTML = list.length
+  const feedback = q
+    ? `<p class="search-feedback" aria-live="polite">Found ${list.length} product${list.length === 1 ? "" : "s"} for “${esc(searchInput.value.trim())}”</p>`
+    : "";
+
+  const resultsMarkup = list.length
     ? list.map(p => `
       <article class="card">
         ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}"
@@ -634,8 +778,9 @@ function renderProducts() {
         </div>
       </article>
     `).join("")
-    : "<p>No products found.</p>";
+    : `<p class="muted">${q ? `No products found for “${esc(searchInput.value.trim())}”. Try another keyword.` : "No products found."}</p>`;
 
+  document.getElementById("products").innerHTML = feedback + resultsMarkup;
   updateCount();
 }
 
